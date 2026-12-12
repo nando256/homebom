@@ -1666,6 +1666,52 @@ func HasAttachmentsWith(preds ...predicate.Attachment) predicate.Entity {
 	})
 }
 
+// HasBuildItems applies the HasEdge predicate on the "build_items" edge.
+func HasBuildItems() predicate.Entity {
+	return predicate.Entity(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, BuildItemsTable, BuildItemsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasBuildItemsWith applies the HasEdge predicate on the "build_items" edge with a given conditions (other predicates).
+func HasBuildItemsWith(preds ...predicate.BuildItem) predicate.Entity {
+	return predicate.Entity(func(s *sql.Selector) {
+		step := newBuildItemsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasPurchaseEntries applies the HasEdge predicate on the "purchase_entries" edge.
+func HasPurchaseEntries() predicate.Entity {
+	return predicate.Entity(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, PurchaseEntriesTable, PurchaseEntriesColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasPurchaseEntriesWith applies the HasEdge predicate on the "purchase_entries" edge with a given conditions (other predicates).
+func HasPurchaseEntriesWith(preds ...predicate.PurchaseEntry) predicate.Entity {
+	return predicate.Entity(func(s *sql.Selector) {
+		step := newPurchaseEntriesStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // And groups predicates with the AND operator between them.
 func And(predicates ...predicate.Entity) predicate.Entity {
 	return predicate.Entity(sql.AndPredicates(predicates...))

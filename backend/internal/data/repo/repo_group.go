@@ -89,6 +89,8 @@ type (
 		TotalLocations    int     `json:"totalLocations"`
 		TotalTags         int     `json:"totalTags"`
 		TotalItemPrice    float64 `json:"totalItemPrice"`
+		StockValue        float64 `json:"stockValue"`
+		BuiltValue        float64 `json:"builtValue"`
 		TotalWithWarranty int     `json:"totalWithWarranty"`
 	}
 
@@ -252,7 +254,8 @@ func (r *GroupRepository) StatsGroup(ctx context.Context, gid uuid.UUID) (GroupS
             (SELECT COUNT(*) FROM entities e JOIN entity_types et ON et.id = e.entity_type_entities WHERE e.group_entities = $2 AND e.archived = false AND et.is_location = false) AS total_items,
             (SELECT COUNT(*) FROM entities e JOIN entity_types et ON et.id = e.entity_type_entities WHERE e.group_entities = $2 AND et.is_location = true) AS total_locations,
             (SELECT COUNT(*) FROM tags WHERE group_tags = $2) AS total_tags,
-            (SELECT SUM(e.purchase_price*e.quantity) FROM entities e JOIN entity_types et ON et.id = e.entity_type_entities WHERE e.group_entities = $2 AND e.archived = false AND et.is_location = false) AS total_item_price,
+            (SELECT SUM(CASE WHEN e.quantity > 0 THEN e.purchase_price*e.quantity ELSE 0 END) FROM entities e JOIN entity_types et ON et.id = e.entity_type_entities WHERE e.group_entities = $2 AND e.archived = false AND et.is_location = false) AS stock_value,
+            (SELECT SUM(e.purchase_price*bi.quantity) FROM build_items bi JOIN builds b ON b.id = bi.build_id JOIN entities e ON e.id = bi.entity_id WHERE b.group_id = $2 AND b.stock_consumed = true AND e.archived = false) AS built_value,
             (SELECT COUNT(*)
                 FROM entities e
                 JOIN entity_types et ON et.id = e.entity_type_entities
@@ -265,15 +268,18 @@ func (r *GroupRepository) StatsGroup(ctx context.Context, gid uuid.UUID) (GroupS
 	var stats GroupStatistics
 	row := r.db.Sql().QueryRowContext(ctx, q, sqliteDateFormat(time.Now()), gid)
 
-	var maybeTotalItemPrice *float64
+	var maybeStockValue *float64
+	var maybeBuiltValue *float64
 	var maybeTotalWithWarranty *int
 
-	err := row.Scan(&stats.TotalUsers, &stats.TotalItems, &stats.TotalLocations, &stats.TotalTags, &maybeTotalItemPrice, &maybeTotalWithWarranty)
+	err := row.Scan(&stats.TotalUsers, &stats.TotalItems, &stats.TotalLocations, &stats.TotalTags, &maybeStockValue, &maybeBuiltValue, &maybeTotalWithWarranty)
 	if err != nil {
 		return GroupStatistics{}, err
 	}
 
-	stats.TotalItemPrice = orDefault(maybeTotalItemPrice, 0)
+	stats.StockValue = orDefault(maybeStockValue, 0)
+	stats.BuiltValue = orDefault(maybeBuiltValue, 0)
+	stats.TotalItemPrice = stats.StockValue + stats.BuiltValue
 	stats.TotalWithWarranty = orDefault(maybeTotalWithWarranty, 0)
 
 	return stats, nil

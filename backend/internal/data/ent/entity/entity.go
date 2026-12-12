@@ -85,6 +85,10 @@ const (
 	EdgeMaintenanceEntries = "maintenance_entries"
 	// EdgeAttachments holds the string denoting the attachments edge name in mutations.
 	EdgeAttachments = "attachments"
+	// EdgeBuildItems holds the string denoting the build_items edge name in mutations.
+	EdgeBuildItems = "build_items"
+	// EdgePurchaseEntries holds the string denoting the purchase_entries edge name in mutations.
+	EdgePurchaseEntries = "purchase_entries"
 	// Table holds the table name of the entity in the database.
 	Table = "entities"
 	// GroupTable is the table that holds the group relation/edge.
@@ -143,6 +147,20 @@ const (
 	AttachmentsInverseTable = "attachments"
 	// AttachmentsColumn is the table column denoting the attachments relation/edge.
 	AttachmentsColumn = "entity_attachments"
+	// BuildItemsTable is the table that holds the build_items relation/edge.
+	BuildItemsTable = "build_items"
+	// BuildItemsInverseTable is the table name for the BuildItem entity.
+	// It exists in this package in order to avoid circular dependency with the "builditem" package.
+	BuildItemsInverseTable = "build_items"
+	// BuildItemsColumn is the table column denoting the build_items relation/edge.
+	BuildItemsColumn = "entity_id"
+	// PurchaseEntriesTable is the table that holds the purchase_entries relation/edge.
+	PurchaseEntriesTable = "purchase_entries"
+	// PurchaseEntriesInverseTable is the table name for the PurchaseEntry entity.
+	// It exists in this package in order to avoid circular dependency with the "purchaseentry" package.
+	PurchaseEntriesInverseTable = "purchase_entries"
+	// PurchaseEntriesColumn is the table column denoting the purchase_entries relation/edge.
+	PurchaseEntriesColumn = "entity_id"
 )
 
 // Columns holds all SQL columns for entity fields.
@@ -496,6 +514,34 @@ func ByAttachments(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newAttachmentsStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
+
+// ByBuildItemsCount orders the results by build_items count.
+func ByBuildItemsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newBuildItemsStep(), opts...)
+	}
+}
+
+// ByBuildItems orders the results by build_items terms.
+func ByBuildItems(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newBuildItemsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByPurchaseEntriesCount orders the results by purchase_entries count.
+func ByPurchaseEntriesCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newPurchaseEntriesStep(), opts...)
+	}
+}
+
+// ByPurchaseEntries orders the results by purchase_entries terms.
+func ByPurchaseEntries(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newPurchaseEntriesStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
 func newGroupStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -564,5 +610,19 @@ func newAttachmentsStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(AttachmentsInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, AttachmentsTable, AttachmentsColumn),
+	)
+}
+func newBuildItemsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(BuildItemsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, BuildItemsTable, BuildItemsColumn),
+	)
+}
+func newPurchaseEntriesStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(PurchaseEntriesInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, PurchaseEntriesTable, PurchaseEntriesColumn),
 	)
 }

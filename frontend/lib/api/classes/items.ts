@@ -8,9 +8,13 @@ import type {
   EntitySummary,
   EntityUpdate,
   ItemAttachmentUpdate,
+  ItemBuildsResponse,
   MaintenanceEntry,
   MaintenanceEntryCreate,
   MaintenanceEntryWithDetails,
+  PurchaseEntriesResponse,
+  PurchaseEntryCreate,
+  PurchaseEntryUpdate,
   TreeItem,
 } from "../types/data-contracts";
 import type { AttachmentTypes } from "../types/non-generated";
@@ -136,6 +140,32 @@ export class ItemsApi extends BaseAPI {
 
   async get(id: string) {
     return this.http.get<EntityOut>({ url: route(`/entities/${id}`) });
+  }
+
+  getBuilds(id: string) {
+    return this.http.get<ItemBuildsResponse>({ url: route(`/items/${id}/builds`) });
+  }
+
+  getPurchases(id: string) {
+    return this.http.get<PurchaseEntriesResponse>({ url: route(`/items/${id}/purchases`) });
+  }
+
+  createPurchase(id: string, body: PurchaseEntryCreate) {
+    return this.http.post<PurchaseEntryCreate, PurchaseEntriesResponse>({
+      url: route(`/items/${id}/purchases`),
+      body,
+    });
+  }
+
+  updatePurchase(purchaseId: string, body: PurchaseEntryUpdate) {
+    return this.http.put<PurchaseEntryUpdate, PurchaseEntriesResponse>({
+      url: route(`/purchases/${purchaseId}`),
+      body,
+    });
+  }
+
+  deletePurchase(purchaseId: string, adjustStock = true) {
+    return this.http.delete<void>({ url: route(`/purchases/${purchaseId}`, { adjustStock }) });
   }
 
   delete(id: string) {

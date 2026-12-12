@@ -25,6 +25,8 @@ type AllRepos struct {
 	Notifiers           *NotifierRepository
 	Exports             *ExportRepository
 	LabelTemplates      *LabelTemplatesRepository
+	Builds              *BuildRepository
+	PurchaseEntries     *PurchaseEntryRepository
 }
 
 // New constructs the repository container. searchEngine selects the free-text
@@ -50,5 +52,7 @@ func New(db *ent.Client, bus *eventbus.EventBus, storage config.Storage, pubSubC
 		Notifiers:           NewNotifierRepository(db),
 		Exports:             &ExportRepository{db},
 		LabelTemplates:      &LabelTemplatesRepository{db, bus},
+		Builds:              &BuildRepository{db, bus},
+		PurchaseEntries:     &PurchaseEntryRepository{db, bus},
 	}
 }

@@ -29,6 +29,16 @@ export function statCardData(api: UserClient) {
         type: "currency",
       },
       {
+        label: t("home.stock_value"),
+        value: statistics.value?.stockValue || 0,
+        type: "currency",
+      },
+      {
+        label: t("home.built_value"),
+        value: statistics.value?.builtValue || 0,
+        type: "currency",
+      },
+      {
         label: t("home.total_items"),
         value: statistics.value?.totalItems || 0,
         type: "number",

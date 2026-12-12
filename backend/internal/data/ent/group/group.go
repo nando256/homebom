@@ -41,6 +41,8 @@ const (
 	EdgeExports = "exports"
 	// EdgeLabelTemplates holds the string denoting the label_templates edge name in mutations.
 	EdgeLabelTemplates = "label_templates"
+	// EdgeBuilds holds the string denoting the builds edge name in mutations.
+	EdgeBuilds = "builds"
 	// EdgeUserGroups holds the string denoting the user_groups edge name in mutations.
 	EdgeUserGroups = "user_groups"
 	// Table holds the table name of the group in the database.
@@ -106,6 +108,13 @@ const (
 	LabelTemplatesInverseTable = "label_templates"
 	// LabelTemplatesColumn is the table column denoting the label_templates relation/edge.
 	LabelTemplatesColumn = "group_label_templates"
+	// BuildsTable is the table that holds the builds relation/edge.
+	BuildsTable = "builds"
+	// BuildsInverseTable is the table name for the Build entity.
+	// It exists in this package in order to avoid circular dependency with the "build" package.
+	BuildsInverseTable = "builds"
+	// BuildsColumn is the table column denoting the builds relation/edge.
+	BuildsColumn = "group_id"
 	// UserGroupsTable is the table that holds the user_groups relation/edge.
 	UserGroupsTable = "user_groups"
 	// UserGroupsInverseTable is the table name for the UserGroup entity.
@@ -309,6 +318,20 @@ func ByLabelTemplates(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// ByBuildsCount orders the results by builds count.
+func ByBuildsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newBuildsStep(), opts...)
+	}
+}
+
+// ByBuilds orders the results by builds terms.
+func ByBuilds(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newBuildsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByUserGroupsCount orders the results by user_groups count.
 func ByUserGroupsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -383,6 +406,13 @@ func newLabelTemplatesStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(LabelTemplatesInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, LabelTemplatesTable, LabelTemplatesColumn),
+	)
+}
+func newBuildsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(BuildsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, BuildsTable, BuildsColumn),
 	)
 }
 func newUserGroupsStep() *sqlgraph.Step {

@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
+	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/build"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/entity"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/entitytemplate"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/entitytype"
@@ -225,6 +226,21 @@ func (_c *GroupCreate) AddLabelTemplates(v ...*LabelTemplate) *GroupCreate {
 		ids[i] = v[i].ID
 	}
 	return _c.AddLabelTemplateIDs(ids...)
+}
+
+// AddBuildIDs adds the "builds" edge to the Build entity by IDs.
+func (_c *GroupCreate) AddBuildIDs(ids ...uuid.UUID) *GroupCreate {
+	_c.mutation.AddBuildIDs(ids...)
+	return _c
+}
+
+// AddBuilds adds the "builds" edges to the Build entity.
+func (_c *GroupCreate) AddBuilds(v ...*Build) *GroupCreate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddBuildIDs(ids...)
 }
 
 // Mutation returns the GroupMutation object of the builder.
@@ -491,6 +507,22 @@ func (_c *GroupCreate) createSpec() (*Group, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(labeltemplate.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.BuildsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   group.BuildsTable,
+			Columns: []string{group.BuildsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(build.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

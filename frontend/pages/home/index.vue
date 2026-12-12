@@ -40,7 +40,7 @@
     <BaseContainer class="flex flex-col gap-4">
       <section>
         <Subtitle> {{ $t("home.quick_statistics") }} </Subtitle>
-        <div class="grid grid-cols-2 gap-2 md:grid-cols-4 md:gap-6">
+        <div class="grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-4">
           <StatCard v-for="(stat, i) in stats" :key="i" :title="stat.label" :value="stat.value" :type="stat.type" />
         </div>
       </section>

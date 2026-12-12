@@ -13,12 +13,14 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/attachment"
+	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/builditem"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/entity"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/entityfield"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/entitytype"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/group"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/maintenanceentry"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/predicate"
+	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/purchaseentry"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/tag"
 )
 
@@ -619,6 +621,36 @@ func (_u *EntityUpdate) AddAttachments(v ...*Attachment) *EntityUpdate {
 	return _u.AddAttachmentIDs(ids...)
 }
 
+// AddBuildItemIDs adds the "build_items" edge to the BuildItem entity by IDs.
+func (_u *EntityUpdate) AddBuildItemIDs(ids ...uuid.UUID) *EntityUpdate {
+	_u.mutation.AddBuildItemIDs(ids...)
+	return _u
+}
+
+// AddBuildItems adds the "build_items" edges to the BuildItem entity.
+func (_u *EntityUpdate) AddBuildItems(v ...*BuildItem) *EntityUpdate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddBuildItemIDs(ids...)
+}
+
+// AddPurchaseEntryIDs adds the "purchase_entries" edge to the PurchaseEntry entity by IDs.
+func (_u *EntityUpdate) AddPurchaseEntryIDs(ids ...uuid.UUID) *EntityUpdate {
+	_u.mutation.AddPurchaseEntryIDs(ids...)
+	return _u
+}
+
+// AddPurchaseEntries adds the "purchase_entries" edges to the PurchaseEntry entity.
+func (_u *EntityUpdate) AddPurchaseEntries(v ...*PurchaseEntry) *EntityUpdate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddPurchaseEntryIDs(ids...)
+}
+
 // Mutation returns the EntityMutation object of the builder.
 func (_u *EntityUpdate) Mutation() *EntityMutation {
 	return _u.mutation
@@ -772,6 +804,48 @@ func (_u *EntityUpdate) RemoveAttachments(v ...*Attachment) *EntityUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveAttachmentIDs(ids...)
+}
+
+// ClearBuildItems clears all "build_items" edges to the BuildItem entity.
+func (_u *EntityUpdate) ClearBuildItems() *EntityUpdate {
+	_u.mutation.ClearBuildItems()
+	return _u
+}
+
+// RemoveBuildItemIDs removes the "build_items" edge to BuildItem entities by IDs.
+func (_u *EntityUpdate) RemoveBuildItemIDs(ids ...uuid.UUID) *EntityUpdate {
+	_u.mutation.RemoveBuildItemIDs(ids...)
+	return _u
+}
+
+// RemoveBuildItems removes "build_items" edges to BuildItem entities.
+func (_u *EntityUpdate) RemoveBuildItems(v ...*BuildItem) *EntityUpdate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveBuildItemIDs(ids...)
+}
+
+// ClearPurchaseEntries clears all "purchase_entries" edges to the PurchaseEntry entity.
+func (_u *EntityUpdate) ClearPurchaseEntries() *EntityUpdate {
+	_u.mutation.ClearPurchaseEntries()
+	return _u
+}
+
+// RemovePurchaseEntryIDs removes the "purchase_entries" edge to PurchaseEntry entities by IDs.
+func (_u *EntityUpdate) RemovePurchaseEntryIDs(ids ...uuid.UUID) *EntityUpdate {
+	_u.mutation.RemovePurchaseEntryIDs(ids...)
+	return _u
+}
+
+// RemovePurchaseEntries removes "purchase_entries" edges to PurchaseEntry entities.
+func (_u *EntityUpdate) RemovePurchaseEntries(v ...*PurchaseEntry) *EntityUpdate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemovePurchaseEntryIDs(ids...)
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -1387,6 +1461,96 @@ func (_u *EntityUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.BuildItemsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   entity.BuildItemsTable,
+			Columns: []string{entity.BuildItemsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(builditem.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedBuildItemsIDs(); len(nodes) > 0 && !_u.mutation.BuildItemsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   entity.BuildItemsTable,
+			Columns: []string{entity.BuildItemsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(builditem.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.BuildItemsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   entity.BuildItemsTable,
+			Columns: []string{entity.BuildItemsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(builditem.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.PurchaseEntriesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   entity.PurchaseEntriesTable,
+			Columns: []string{entity.PurchaseEntriesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(purchaseentry.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedPurchaseEntriesIDs(); len(nodes) > 0 && !_u.mutation.PurchaseEntriesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   entity.PurchaseEntriesTable,
+			Columns: []string{entity.PurchaseEntriesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(purchaseentry.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.PurchaseEntriesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   entity.PurchaseEntriesTable,
+			Columns: []string{entity.PurchaseEntriesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(purchaseentry.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
 			err = &NotFoundError{entity.Label}
@@ -1991,6 +2155,36 @@ func (_u *EntityUpdateOne) AddAttachments(v ...*Attachment) *EntityUpdateOne {
 	return _u.AddAttachmentIDs(ids...)
 }
 
+// AddBuildItemIDs adds the "build_items" edge to the BuildItem entity by IDs.
+func (_u *EntityUpdateOne) AddBuildItemIDs(ids ...uuid.UUID) *EntityUpdateOne {
+	_u.mutation.AddBuildItemIDs(ids...)
+	return _u
+}
+
+// AddBuildItems adds the "build_items" edges to the BuildItem entity.
+func (_u *EntityUpdateOne) AddBuildItems(v ...*BuildItem) *EntityUpdateOne {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddBuildItemIDs(ids...)
+}
+
+// AddPurchaseEntryIDs adds the "purchase_entries" edge to the PurchaseEntry entity by IDs.
+func (_u *EntityUpdateOne) AddPurchaseEntryIDs(ids ...uuid.UUID) *EntityUpdateOne {
+	_u.mutation.AddPurchaseEntryIDs(ids...)
+	return _u
+}
+
+// AddPurchaseEntries adds the "purchase_entries" edges to the PurchaseEntry entity.
+func (_u *EntityUpdateOne) AddPurchaseEntries(v ...*PurchaseEntry) *EntityUpdateOne {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddPurchaseEntryIDs(ids...)
+}
+
 // Mutation returns the EntityMutation object of the builder.
 func (_u *EntityUpdateOne) Mutation() *EntityMutation {
 	return _u.mutation
@@ -2144,6 +2338,48 @@ func (_u *EntityUpdateOne) RemoveAttachments(v ...*Attachment) *EntityUpdateOne 
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveAttachmentIDs(ids...)
+}
+
+// ClearBuildItems clears all "build_items" edges to the BuildItem entity.
+func (_u *EntityUpdateOne) ClearBuildItems() *EntityUpdateOne {
+	_u.mutation.ClearBuildItems()
+	return _u
+}
+
+// RemoveBuildItemIDs removes the "build_items" edge to BuildItem entities by IDs.
+func (_u *EntityUpdateOne) RemoveBuildItemIDs(ids ...uuid.UUID) *EntityUpdateOne {
+	_u.mutation.RemoveBuildItemIDs(ids...)
+	return _u
+}
+
+// RemoveBuildItems removes "build_items" edges to BuildItem entities.
+func (_u *EntityUpdateOne) RemoveBuildItems(v ...*BuildItem) *EntityUpdateOne {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveBuildItemIDs(ids...)
+}
+
+// ClearPurchaseEntries clears all "purchase_entries" edges to the PurchaseEntry entity.
+func (_u *EntityUpdateOne) ClearPurchaseEntries() *EntityUpdateOne {
+	_u.mutation.ClearPurchaseEntries()
+	return _u
+}
+
+// RemovePurchaseEntryIDs removes the "purchase_entries" edge to PurchaseEntry entities by IDs.
+func (_u *EntityUpdateOne) RemovePurchaseEntryIDs(ids ...uuid.UUID) *EntityUpdateOne {
+	_u.mutation.RemovePurchaseEntryIDs(ids...)
+	return _u
+}
+
+// RemovePurchaseEntries removes "purchase_entries" edges to PurchaseEntry entities.
+func (_u *EntityUpdateOne) RemovePurchaseEntries(v ...*PurchaseEntry) *EntityUpdateOne {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemovePurchaseEntryIDs(ids...)
 }
 
 // Where appends a list predicates to the EntityUpdate builder.
@@ -2782,6 +3018,96 @@ func (_u *EntityUpdateOne) sqlSave(ctx context.Context) (_node *Entity, err erro
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(attachment.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.BuildItemsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   entity.BuildItemsTable,
+			Columns: []string{entity.BuildItemsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(builditem.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedBuildItemsIDs(); len(nodes) > 0 && !_u.mutation.BuildItemsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   entity.BuildItemsTable,
+			Columns: []string{entity.BuildItemsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(builditem.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.BuildItemsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   entity.BuildItemsTable,
+			Columns: []string{entity.BuildItemsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(builditem.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.PurchaseEntriesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   entity.PurchaseEntriesTable,
+			Columns: []string{entity.PurchaseEntriesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(purchaseentry.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedPurchaseEntriesIDs(); len(nodes) > 0 && !_u.mutation.PurchaseEntriesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   entity.PurchaseEntriesTable,
+			Columns: []string{entity.PurchaseEntriesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(purchaseentry.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.PurchaseEntriesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   entity.PurchaseEntriesTable,
+			Columns: []string{entity.PurchaseEntriesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(purchaseentry.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

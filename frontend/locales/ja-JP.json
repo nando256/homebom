@@ -293,7 +293,9 @@
         "storage_locations": "ロケーション",
         "total_items": "アイテム数",
         "total_locations": "合計ロケーション数",
-        "total_value": "合計金額"
+        "total_value": "合計金額",
+        "stock_value": "在庫価値 (Stock)",
+        "built_value": "ビルド済み価値 (Built)"
     },
     "index": {
         "disabled_registration": "アカウントの新規登録は無効化されています",
@@ -520,7 +522,8 @@
         "maintenance": "メンテナンス情報",
         "profile": "ユーザー設定",
         "scanner": "スキャナー",
-        "search": "検索"
+        "search": "検索",
+        "builds": "ビルド"
     },
     "pages": {
         "templates": {
@@ -693,6 +696,115 @@
             "failed_ensure_import_refs": "import_ref の確認に失敗しました。",
             "failed_set_primary_photos": "サムネイルの設定に失敗しました。",
             "failed_zero_datetimes": "日時のリセットに失敗しました。"
+        }
+    },
+    "builds": {
+        "title": "ビルド (BOM)",
+        "subtitle": "制作物の部品表（BOM）とパーツ在庫の消費・戻しを管理します。",
+        "new_build": "新しいビルド",
+        "no_builds": "ビルドがまだありません。新しく作成して部品表を管理しましょう。",
+        "no_matching_builds": "条件に一致するビルドはありません。",
+        "search_placeholder": "ビルドを検索...",
+        "filter_all": "すべて",
+        "status": {
+            "draft": "下書き",
+            "built": "ビルド完了",
+            "disassembled": "解体済み"
+        },
+        "fields": {
+            "name": "ビルド名",
+            "description": "説明 / メモ",
+            "status": "ステータス",
+            "total_cost": "合計原価",
+            "parts_count": "構成パーツ数",
+            "buildable": "制作可能数",
+            "shortage": "在庫不足",
+            "consumed_at": "在庫消費日時"
+        },
+        "bom": {
+            "title": "部品構成表 (BOM)",
+            "add_part": "パーツを追加",
+            "select_part": "在庫パーツを検索して選択...",
+            "part_name": "パーツ名",
+            "required_qty": "必要数",
+            "in_stock": "現在在庫",
+            "total_stock": "在庫数",
+            "used_in_builds": "使用数",
+            "available": "使用可能数",
+            "availability": "在庫状態",
+            "unit_price": "単価",
+            "line_total": "小計",
+            "notes": "備考",
+            "notes_placeholder": "取り付け箇所など...",
+            "empty": "BOMにパーツがまだ登録されていません。",
+            "ok": "在庫あり",
+            "short_by": "{count} 個不足",
+            "locked_notice": "在庫を消費済みのためBOM構成はロックされています。パーツや数量を変更するには先に在庫を戻してください。"
+        },
+        "actions": {
+            "save": "変更を保存",
+            "consume": "在庫を消費してビルド確定",
+            "release": "在庫を戻す",
+            "delete": "ビルドを削除",
+            "delete_restore": "在庫を戻して削除",
+            "delete_keep": "在庫を戻さず削除"
+        },
+        "confirm": {
+            "save_with_shortage": "使用可能数を超えているパーツがあります（在庫登録が遅れている場合など）。このままビルドを登録・保存してもよろしいですか？",
+            "consume": "このビルドに必要なパーツを在庫から一括減算し、ステータスを「ビルド完了」にしますか？",
+            "consume_with_shortage": "使用可能数が不足しているパーツがあります。在庫が足りていませんが、このまま在庫を消費してビルドを確定してもよろしいですか？",
+            "release": "消費済みのパーツ数量を在庫へ戻し、ステータスを「解体済み」にしますか？",
+            "delete": "このビルドを削除してもよろしいですか？",
+            "delete_consumed_title": "消費済みビルドの削除",
+            "delete_consumed_description": "このビルドは現在パーツ在庫を消費した状態です。削除する前に消費済みパーツを在庫へ戻しますか？"
+        },
+        "used_in": {
+            "title": "使用中のビルド",
+            "summary": "{count} 件のビルドで使用中 (合計 {total} 個)",
+            "stock_summary": "在庫数: {total} · 使用数: {used} · 使用可能数: {available}",
+            "empty": "このパーツを使用しているビルドはありません。",
+            "consumed_badge": "消費済み",
+            "qty_used": "使用数: {qty}"
+        },
+        "toast": {
+            "load_failed": "ビルド一覧の読み込みに失敗しました",
+            "load_one_failed": "ビルドの読み込みに失敗しました",
+            "created": "ビルドを作成しました",
+            "create_failed": "ビルドの作成に失敗しました",
+            "updated": "ビルドを更新しました",
+            "update_failed": "ビルドの更新に失敗しました",
+            "deleted": "ビルドを削除しました",
+            "delete_failed": "ビルドの削除に失敗しました",
+            "consumed": "在庫を消費してビルドを確定しました",
+            "consume_failed": "在庫の消費に失敗しました",
+            "released": "在庫を元に戻しました",
+            "release_failed": "在庫の戻し処理に失敗しました",
+            "duplicate_part": "このパーツは既にBOMに追加されています",
+            "select_part_first": "追加するパーツを選択してください"
+        }
+    },
+    "purchases": {
+        "title": "購入履歴 (追加購入)",
+        "add": "追加購入を登録",
+        "modal_title": "購入履歴を登録",
+        "summary": "{count}回購入 · 合計 {total}個 · 平均単価 {avg}",
+        "empty": "購入履歴がまだありません。追加購入した際はここから購入日・購入先・単価・数量を登録すると、在庫数と加重平均単価が自動更新されます。",
+        "fields": {
+            "date": "購入日",
+            "vendor": "購入先",
+            "quantity": "数量",
+            "unit_price": "単価",
+            "total": "小計",
+            "notes": "備考",
+            "add_to_stock": "この数量を現在の在庫数に加算する",
+            "seed_existing": "現在のアイテム購入情報も初回履歴として引き継ぐ"
+        },
+        "confirm_delete": "この購入履歴を削除し、その数量を現在の在庫から減算しますか？",
+        "toast": {
+            "created": "購入履歴を登録し、在庫と平均単価を更新しました",
+            "create_failed": "購入履歴の登録に失敗しました",
+            "deleted": "購入履歴を削除しました",
+            "delete_failed": "購入履歴の削除に失敗しました"
         }
     }
 }

@@ -129,6 +129,91 @@ var (
 			},
 		},
 	}
+	// BuildsColumns holds the columns for the "builds" table.
+	BuildsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "name", Type: field.TypeString, Size: 255},
+		{Name: "description", Type: field.TypeString, Nullable: true, Size: 2500},
+		{Name: "status", Type: field.TypeEnum, Enums: []string{"draft", "built", "disassembled"}, Default: "draft"},
+		{Name: "stock_consumed", Type: field.TypeBool, Default: false},
+		{Name: "consumed_at", Type: field.TypeTime, Nullable: true},
+		{Name: "group_id", Type: field.TypeUUID},
+	}
+	// BuildsTable holds the schema information for the "builds" table.
+	BuildsTable = &schema.Table{
+		Name:       "builds",
+		Columns:    BuildsColumns,
+		PrimaryKey: []*schema.Column{BuildsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "builds_groups_builds",
+				Columns:    []*schema.Column{BuildsColumns[8]},
+				RefColumns: []*schema.Column{GroupsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "build_name",
+				Unique:  false,
+				Columns: []*schema.Column{BuildsColumns[3]},
+			},
+			{
+				Name:    "build_status",
+				Unique:  false,
+				Columns: []*schema.Column{BuildsColumns[5]},
+			},
+			{
+				Name:    "build_group_id",
+				Unique:  false,
+				Columns: []*schema.Column{BuildsColumns[8]},
+			},
+		},
+	}
+	// BuildItemsColumns holds the columns for the "build_items" table.
+	BuildItemsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "quantity", Type: field.TypeInt},
+		{Name: "notes", Type: field.TypeString, Nullable: true, Size: 1000},
+		{Name: "build_id", Type: field.TypeUUID},
+		{Name: "entity_id", Type: field.TypeUUID},
+	}
+	// BuildItemsTable holds the schema information for the "build_items" table.
+	BuildItemsTable = &schema.Table{
+		Name:       "build_items",
+		Columns:    BuildItemsColumns,
+		PrimaryKey: []*schema.Column{BuildItemsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "build_items_builds_build_items",
+				Columns:    []*schema.Column{BuildItemsColumns[5]},
+				RefColumns: []*schema.Column{BuildsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "build_items_entities_build_items",
+				Columns:    []*schema.Column{BuildItemsColumns[6]},
+				RefColumns: []*schema.Column{EntitiesColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "builditem_build_id_entity_id",
+				Unique:  true,
+				Columns: []*schema.Column{BuildItemsColumns[5], BuildItemsColumns[6]},
+			},
+			{
+				Name:    "builditem_entity_id",
+				Unique:  false,
+				Columns: []*schema.Column{BuildItemsColumns[6]},
+			},
+		},
+	}
 	// EntitiesColumns holds the columns for the "entities" table.
 	EntitiesColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
@@ -649,6 +734,44 @@ var (
 			},
 		},
 	}
+	// PurchaseEntriesColumns holds the columns for the "purchase_entries" table.
+	PurchaseEntriesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "quantity", Type: field.TypeFloat64},
+		{Name: "unit_price", Type: field.TypeFloat64, Default: 0},
+		{Name: "purchase_date", Type: field.TypeTime, Nullable: true},
+		{Name: "purchase_from", Type: field.TypeString, Nullable: true, Size: 255},
+		{Name: "notes", Type: field.TypeString, Nullable: true, Size: 1000},
+		{Name: "entity_id", Type: field.TypeUUID},
+	}
+	// PurchaseEntriesTable holds the schema information for the "purchase_entries" table.
+	PurchaseEntriesTable = &schema.Table{
+		Name:       "purchase_entries",
+		Columns:    PurchaseEntriesColumns,
+		PrimaryKey: []*schema.Column{PurchaseEntriesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "purchase_entries_entities_purchase_entries",
+				Columns:    []*schema.Column{PurchaseEntriesColumns[8]},
+				RefColumns: []*schema.Column{EntitiesColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "purchaseentry_entity_id",
+				Unique:  false,
+				Columns: []*schema.Column{PurchaseEntriesColumns[8]},
+			},
+			{
+				Name:    "purchaseentry_purchase_date",
+				Unique:  false,
+				Columns: []*schema.Column{PurchaseEntriesColumns[5]},
+			},
+		},
+	}
 	// TagsColumns holds the columns for the "tags" table.
 	TagsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
@@ -795,6 +918,8 @@ var (
 		AttachmentsTable,
 		AuthRolesTable,
 		AuthTokensTable,
+		BuildsTable,
+		BuildItemsTable,
 		EntitiesTable,
 		EntityFieldsTable,
 		EntityTemplatesTable,
@@ -808,6 +933,7 @@ var (
 		MaintenanceEntriesTable,
 		NotifiersTable,
 		PasswordResetTokensTable,
+		PurchaseEntriesTable,
 		TagsTable,
 		TemplateFieldsTable,
 		UsersTable,
@@ -822,6 +948,9 @@ func init() {
 	AttachmentsTable.ForeignKeys[1].RefTable = EntitiesTable
 	AuthRolesTable.ForeignKeys[0].RefTable = AuthTokensTable
 	AuthTokensTable.ForeignKeys[0].RefTable = UsersTable
+	BuildsTable.ForeignKeys[0].RefTable = GroupsTable
+	BuildItemsTable.ForeignKeys[0].RefTable = BuildsTable
+	BuildItemsTable.ForeignKeys[1].RefTable = EntitiesTable
 	EntitiesTable.ForeignKeys[0].RefTable = EntitiesTable
 	EntitiesTable.ForeignKeys[1].RefTable = EntitiesTable
 	EntitiesTable.ForeignKeys[2].RefTable = EntityTypesTable
@@ -841,6 +970,7 @@ func init() {
 	NotifiersTable.ForeignKeys[0].RefTable = GroupsTable
 	NotifiersTable.ForeignKeys[1].RefTable = UsersTable
 	PasswordResetTokensTable.ForeignKeys[0].RefTable = UsersTable
+	PurchaseEntriesTable.ForeignKeys[0].RefTable = EntitiesTable
 	TagsTable.ForeignKeys[0].RefTable = GroupsTable
 	TagsTable.ForeignKeys[1].RefTable = TagsTable
 	TemplateFieldsTable.ForeignKeys[0].RefTable = EntityTemplatesTable

@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
+	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/build"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/entity"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/entitytemplate"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/entitytype"
@@ -207,6 +208,21 @@ func (_u *GroupUpdate) AddLabelTemplates(v ...*LabelTemplate) *GroupUpdate {
 	return _u.AddLabelTemplateIDs(ids...)
 }
 
+// AddBuildIDs adds the "builds" edge to the Build entity by IDs.
+func (_u *GroupUpdate) AddBuildIDs(ids ...uuid.UUID) *GroupUpdate {
+	_u.mutation.AddBuildIDs(ids...)
+	return _u
+}
+
+// AddBuilds adds the "builds" edges to the Build entity.
+func (_u *GroupUpdate) AddBuilds(v ...*Build) *GroupUpdate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddBuildIDs(ids...)
+}
+
 // Mutation returns the GroupMutation object of the builder.
 func (_u *GroupUpdate) Mutation() *GroupMutation {
 	return _u.mutation
@@ -399,6 +415,27 @@ func (_u *GroupUpdate) RemoveLabelTemplates(v ...*LabelTemplate) *GroupUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveLabelTemplateIDs(ids...)
+}
+
+// ClearBuilds clears all "builds" edges to the Build entity.
+func (_u *GroupUpdate) ClearBuilds() *GroupUpdate {
+	_u.mutation.ClearBuilds()
+	return _u
+}
+
+// RemoveBuildIDs removes the "builds" edge to Build entities by IDs.
+func (_u *GroupUpdate) RemoveBuildIDs(ids ...uuid.UUID) *GroupUpdate {
+	_u.mutation.RemoveBuildIDs(ids...)
+	return _u
+}
+
+// RemoveBuilds removes "builds" edges to Build entities.
+func (_u *GroupUpdate) RemoveBuilds(v ...*Build) *GroupUpdate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveBuildIDs(ids...)
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -885,6 +922,51 @@ func (_u *GroupUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.BuildsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   group.BuildsTable,
+			Columns: []string{group.BuildsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(build.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedBuildsIDs(); len(nodes) > 0 && !_u.mutation.BuildsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   group.BuildsTable,
+			Columns: []string{group.BuildsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(build.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.BuildsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   group.BuildsTable,
+			Columns: []string{group.BuildsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(build.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
 			err = &NotFoundError{group.Label}
@@ -1072,6 +1154,21 @@ func (_u *GroupUpdateOne) AddLabelTemplates(v ...*LabelTemplate) *GroupUpdateOne
 		ids[i] = v[i].ID
 	}
 	return _u.AddLabelTemplateIDs(ids...)
+}
+
+// AddBuildIDs adds the "builds" edge to the Build entity by IDs.
+func (_u *GroupUpdateOne) AddBuildIDs(ids ...uuid.UUID) *GroupUpdateOne {
+	_u.mutation.AddBuildIDs(ids...)
+	return _u
+}
+
+// AddBuilds adds the "builds" edges to the Build entity.
+func (_u *GroupUpdateOne) AddBuilds(v ...*Build) *GroupUpdateOne {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddBuildIDs(ids...)
 }
 
 // Mutation returns the GroupMutation object of the builder.
@@ -1266,6 +1363,27 @@ func (_u *GroupUpdateOne) RemoveLabelTemplates(v ...*LabelTemplate) *GroupUpdate
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveLabelTemplateIDs(ids...)
+}
+
+// ClearBuilds clears all "builds" edges to the Build entity.
+func (_u *GroupUpdateOne) ClearBuilds() *GroupUpdateOne {
+	_u.mutation.ClearBuilds()
+	return _u
+}
+
+// RemoveBuildIDs removes the "builds" edge to Build entities by IDs.
+func (_u *GroupUpdateOne) RemoveBuildIDs(ids ...uuid.UUID) *GroupUpdateOne {
+	_u.mutation.RemoveBuildIDs(ids...)
+	return _u
+}
+
+// RemoveBuilds removes "builds" edges to Build entities.
+func (_u *GroupUpdateOne) RemoveBuilds(v ...*Build) *GroupUpdateOne {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveBuildIDs(ids...)
 }
 
 // Where appends a list predicates to the GroupUpdate builder.
@@ -1775,6 +1893,51 @@ func (_u *GroupUpdateOne) sqlSave(ctx context.Context) (_node *Group, err error)
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(labeltemplate.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.BuildsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   group.BuildsTable,
+			Columns: []string{group.BuildsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(build.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedBuildsIDs(); len(nodes) > 0 && !_u.mutation.BuildsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   group.BuildsTable,
+			Columns: []string{group.BuildsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(build.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.BuildsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   group.BuildsTable,
+			Columns: []string{group.BuildsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(build.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

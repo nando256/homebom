@@ -18,6 +18,12 @@ type AuthRoles func(*sql.Selector)
 // AuthTokens is the predicate function for authtokens builders.
 type AuthTokens func(*sql.Selector)
 
+// Build is the predicate function for build builders.
+type Build func(*sql.Selector)
+
+// BuildItem is the predicate function for builditem builders.
+type BuildItem func(*sql.Selector)
+
 // Entity is the predicate function for entity builders.
 type Entity func(*sql.Selector)
 
@@ -56,6 +62,9 @@ type Notifier func(*sql.Selector)
 
 // PasswordResetTokens is the predicate function for passwordresettokens builders.
 type PasswordResetTokens func(*sql.Selector)
+
+// PurchaseEntry is the predicate function for purchaseentry builders.
+type PurchaseEntry func(*sql.Selector)
 
 // Tag is the predicate function for tag builders.
 type Tag func(*sql.Selector)

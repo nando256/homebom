@@ -20,6 +20,8 @@ import (
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/attachment"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/authroles"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/authtokens"
+	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/build"
+	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/builditem"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/entity"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/entityfield"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/entitytemplate"
@@ -33,6 +35,7 @@ import (
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/maintenanceentry"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/notifier"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/passwordresettokens"
+	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/purchaseentry"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/tag"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/templatefield"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/user"
@@ -52,6 +55,10 @@ type Client struct {
 	AuthRoles *AuthRolesClient
 	// AuthTokens is the client for interacting with the AuthTokens builders.
 	AuthTokens *AuthTokensClient
+	// Build is the client for interacting with the Build builders.
+	Build *BuildClient
+	// BuildItem is the client for interacting with the BuildItem builders.
+	BuildItem *BuildItemClient
 	// Entity is the client for interacting with the Entity builders.
 	Entity *EntityClient
 	// EntityField is the client for interacting with the EntityField builders.
@@ -78,6 +85,8 @@ type Client struct {
 	Notifier *NotifierClient
 	// PasswordResetTokens is the client for interacting with the PasswordResetTokens builders.
 	PasswordResetTokens *PasswordResetTokensClient
+	// PurchaseEntry is the client for interacting with the PurchaseEntry builders.
+	PurchaseEntry *PurchaseEntryClient
 	// Tag is the client for interacting with the Tag builders.
 	Tag *TagClient
 	// TemplateField is the client for interacting with the TemplateField builders.
@@ -101,6 +110,8 @@ func (c *Client) init() {
 	c.Attachment = NewAttachmentClient(c.config)
 	c.AuthRoles = NewAuthRolesClient(c.config)
 	c.AuthTokens = NewAuthTokensClient(c.config)
+	c.Build = NewBuildClient(c.config)
+	c.BuildItem = NewBuildItemClient(c.config)
 	c.Entity = NewEntityClient(c.config)
 	c.EntityField = NewEntityFieldClient(c.config)
 	c.EntityTemplate = NewEntityTemplateClient(c.config)
@@ -114,6 +125,7 @@ func (c *Client) init() {
 	c.MaintenanceEntry = NewMaintenanceEntryClient(c.config)
 	c.Notifier = NewNotifierClient(c.config)
 	c.PasswordResetTokens = NewPasswordResetTokensClient(c.config)
+	c.PurchaseEntry = NewPurchaseEntryClient(c.config)
 	c.Tag = NewTagClient(c.config)
 	c.TemplateField = NewTemplateFieldClient(c.config)
 	c.User = NewUserClient(c.config)
@@ -214,6 +226,8 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		Attachment:           NewAttachmentClient(cfg),
 		AuthRoles:            NewAuthRolesClient(cfg),
 		AuthTokens:           NewAuthTokensClient(cfg),
+		Build:                NewBuildClient(cfg),
+		BuildItem:            NewBuildItemClient(cfg),
 		Entity:               NewEntityClient(cfg),
 		EntityField:          NewEntityFieldClient(cfg),
 		EntityTemplate:       NewEntityTemplateClient(cfg),
@@ -227,6 +241,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		MaintenanceEntry:     NewMaintenanceEntryClient(cfg),
 		Notifier:             NewNotifierClient(cfg),
 		PasswordResetTokens:  NewPasswordResetTokensClient(cfg),
+		PurchaseEntry:        NewPurchaseEntryClient(cfg),
 		Tag:                  NewTagClient(cfg),
 		TemplateField:        NewTemplateFieldClient(cfg),
 		User:                 NewUserClient(cfg),
@@ -254,6 +269,8 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		Attachment:           NewAttachmentClient(cfg),
 		AuthRoles:            NewAuthRolesClient(cfg),
 		AuthTokens:           NewAuthTokensClient(cfg),
+		Build:                NewBuildClient(cfg),
+		BuildItem:            NewBuildItemClient(cfg),
 		Entity:               NewEntityClient(cfg),
 		EntityField:          NewEntityFieldClient(cfg),
 		EntityTemplate:       NewEntityTemplateClient(cfg),
@@ -267,6 +284,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		MaintenanceEntry:     NewMaintenanceEntryClient(cfg),
 		Notifier:             NewNotifierClient(cfg),
 		PasswordResetTokens:  NewPasswordResetTokensClient(cfg),
+		PurchaseEntry:        NewPurchaseEntryClient(cfg),
 		Tag:                  NewTagClient(cfg),
 		TemplateField:        NewTemplateFieldClient(cfg),
 		User:                 NewUserClient(cfg),
@@ -300,11 +318,11 @@ func (c *Client) Close() error {
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
-		c.APIKey, c.Attachment, c.AuthRoles, c.AuthTokens, c.Entity, c.EntityField,
-		c.EntityTemplate, c.EntityType, c.Export, c.FederatedCredential,
-		c.FederatedToken, c.Group, c.GroupInvitationToken, c.LabelTemplate,
-		c.MaintenanceEntry, c.Notifier, c.PasswordResetTokens, c.Tag, c.TemplateField,
-		c.User, c.UserGroup,
+		c.APIKey, c.Attachment, c.AuthRoles, c.AuthTokens, c.Build, c.BuildItem,
+		c.Entity, c.EntityField, c.EntityTemplate, c.EntityType, c.Export,
+		c.FederatedCredential, c.FederatedToken, c.Group, c.GroupInvitationToken,
+		c.LabelTemplate, c.MaintenanceEntry, c.Notifier, c.PasswordResetTokens,
+		c.PurchaseEntry, c.Tag, c.TemplateField, c.User, c.UserGroup,
 	} {
 		n.Use(hooks...)
 	}
@@ -314,11 +332,11 @@ func (c *Client) Use(hooks ...Hook) {
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
-		c.APIKey, c.Attachment, c.AuthRoles, c.AuthTokens, c.Entity, c.EntityField,
-		c.EntityTemplate, c.EntityType, c.Export, c.FederatedCredential,
-		c.FederatedToken, c.Group, c.GroupInvitationToken, c.LabelTemplate,
-		c.MaintenanceEntry, c.Notifier, c.PasswordResetTokens, c.Tag, c.TemplateField,
-		c.User, c.UserGroup,
+		c.APIKey, c.Attachment, c.AuthRoles, c.AuthTokens, c.Build, c.BuildItem,
+		c.Entity, c.EntityField, c.EntityTemplate, c.EntityType, c.Export,
+		c.FederatedCredential, c.FederatedToken, c.Group, c.GroupInvitationToken,
+		c.LabelTemplate, c.MaintenanceEntry, c.Notifier, c.PasswordResetTokens,
+		c.PurchaseEntry, c.Tag, c.TemplateField, c.User, c.UserGroup,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -335,6 +353,10 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.AuthRoles.mutate(ctx, m)
 	case *AuthTokensMutation:
 		return c.AuthTokens.mutate(ctx, m)
+	case *BuildMutation:
+		return c.Build.mutate(ctx, m)
+	case *BuildItemMutation:
+		return c.BuildItem.mutate(ctx, m)
 	case *EntityMutation:
 		return c.Entity.mutate(ctx, m)
 	case *EntityFieldMutation:
@@ -361,6 +383,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.Notifier.mutate(ctx, m)
 	case *PasswordResetTokensMutation:
 		return c.PasswordResetTokens.mutate(ctx, m)
+	case *PurchaseEntryMutation:
+		return c.PurchaseEntry.mutate(ctx, m)
 	case *TagMutation:
 		return c.Tag.mutate(ctx, m)
 	case *TemplateFieldMutation:
@@ -1002,6 +1026,336 @@ func (c *AuthTokensClient) mutate(ctx context.Context, m *AuthTokensMutation) (V
 	}
 }
 
+// BuildClient is a client for the Build schema.
+type BuildClient struct {
+	config
+}
+
+// NewBuildClient returns a client for the Build from the given config.
+func NewBuildClient(c config) *BuildClient {
+	return &BuildClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `build.Hooks(f(g(h())))`.
+func (c *BuildClient) Use(hooks ...Hook) {
+	c.hooks.Build = append(c.hooks.Build, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `build.Intercept(f(g(h())))`.
+func (c *BuildClient) Intercept(interceptors ...Interceptor) {
+	c.inters.Build = append(c.inters.Build, interceptors...)
+}
+
+// Create returns a builder for creating a Build entity.
+func (c *BuildClient) Create() *BuildCreate {
+	mutation := newBuildMutation(c.config, OpCreate)
+	return &BuildCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of Build entities.
+func (c *BuildClient) CreateBulk(builders ...*BuildCreate) *BuildCreateBulk {
+	return &BuildCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *BuildClient) MapCreateBulk(slice any, setFunc func(*BuildCreate, int)) *BuildCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &BuildCreateBulk{err: fmt.Errorf("calling to BuildClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*BuildCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &BuildCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for Build.
+func (c *BuildClient) Update() *BuildUpdate {
+	mutation := newBuildMutation(c.config, OpUpdate)
+	return &BuildUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *BuildClient) UpdateOne(_m *Build) *BuildUpdateOne {
+	mutation := newBuildMutation(c.config, OpUpdateOne, withBuild(_m))
+	return &BuildUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *BuildClient) UpdateOneID(id uuid.UUID) *BuildUpdateOne {
+	mutation := newBuildMutation(c.config, OpUpdateOne, withBuildID(id))
+	return &BuildUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for Build.
+func (c *BuildClient) Delete() *BuildDelete {
+	mutation := newBuildMutation(c.config, OpDelete)
+	return &BuildDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *BuildClient) DeleteOne(_m *Build) *BuildDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *BuildClient) DeleteOneID(id uuid.UUID) *BuildDeleteOne {
+	builder := c.Delete().Where(build.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &BuildDeleteOne{builder}
+}
+
+// Query returns a query builder for Build.
+func (c *BuildClient) Query() *BuildQuery {
+	return &BuildQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeBuild},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a Build entity by its id.
+func (c *BuildClient) Get(ctx context.Context, id uuid.UUID) (*Build, error) {
+	return c.Query().Where(build.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *BuildClient) GetX(ctx context.Context, id uuid.UUID) *Build {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryGroup queries the group edge of a Build.
+func (c *BuildClient) QueryGroup(_m *Build) *GroupQuery {
+	query := (&GroupClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(build.Table, build.FieldID, id),
+			sqlgraph.To(group.Table, group.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, build.GroupTable, build.GroupColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryBuildItems queries the build_items edge of a Build.
+func (c *BuildClient) QueryBuildItems(_m *Build) *BuildItemQuery {
+	query := (&BuildItemClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(build.Table, build.FieldID, id),
+			sqlgraph.To(builditem.Table, builditem.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, build.BuildItemsTable, build.BuildItemsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *BuildClient) Hooks() []Hook {
+	return c.hooks.Build
+}
+
+// Interceptors returns the client interceptors.
+func (c *BuildClient) Interceptors() []Interceptor {
+	return c.inters.Build
+}
+
+func (c *BuildClient) mutate(ctx context.Context, m *BuildMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&BuildCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&BuildUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&BuildUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&BuildDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown Build mutation op: %q", m.Op())
+	}
+}
+
+// BuildItemClient is a client for the BuildItem schema.
+type BuildItemClient struct {
+	config
+}
+
+// NewBuildItemClient returns a client for the BuildItem from the given config.
+func NewBuildItemClient(c config) *BuildItemClient {
+	return &BuildItemClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `builditem.Hooks(f(g(h())))`.
+func (c *BuildItemClient) Use(hooks ...Hook) {
+	c.hooks.BuildItem = append(c.hooks.BuildItem, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `builditem.Intercept(f(g(h())))`.
+func (c *BuildItemClient) Intercept(interceptors ...Interceptor) {
+	c.inters.BuildItem = append(c.inters.BuildItem, interceptors...)
+}
+
+// Create returns a builder for creating a BuildItem entity.
+func (c *BuildItemClient) Create() *BuildItemCreate {
+	mutation := newBuildItemMutation(c.config, OpCreate)
+	return &BuildItemCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of BuildItem entities.
+func (c *BuildItemClient) CreateBulk(builders ...*BuildItemCreate) *BuildItemCreateBulk {
+	return &BuildItemCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *BuildItemClient) MapCreateBulk(slice any, setFunc func(*BuildItemCreate, int)) *BuildItemCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &BuildItemCreateBulk{err: fmt.Errorf("calling to BuildItemClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*BuildItemCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &BuildItemCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for BuildItem.
+func (c *BuildItemClient) Update() *BuildItemUpdate {
+	mutation := newBuildItemMutation(c.config, OpUpdate)
+	return &BuildItemUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *BuildItemClient) UpdateOne(_m *BuildItem) *BuildItemUpdateOne {
+	mutation := newBuildItemMutation(c.config, OpUpdateOne, withBuildItem(_m))
+	return &BuildItemUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *BuildItemClient) UpdateOneID(id uuid.UUID) *BuildItemUpdateOne {
+	mutation := newBuildItemMutation(c.config, OpUpdateOne, withBuildItemID(id))
+	return &BuildItemUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for BuildItem.
+func (c *BuildItemClient) Delete() *BuildItemDelete {
+	mutation := newBuildItemMutation(c.config, OpDelete)
+	return &BuildItemDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *BuildItemClient) DeleteOne(_m *BuildItem) *BuildItemDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *BuildItemClient) DeleteOneID(id uuid.UUID) *BuildItemDeleteOne {
+	builder := c.Delete().Where(builditem.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &BuildItemDeleteOne{builder}
+}
+
+// Query returns a query builder for BuildItem.
+func (c *BuildItemClient) Query() *BuildItemQuery {
+	return &BuildItemQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeBuildItem},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a BuildItem entity by its id.
+func (c *BuildItemClient) Get(ctx context.Context, id uuid.UUID) (*BuildItem, error) {
+	return c.Query().Where(builditem.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *BuildItemClient) GetX(ctx context.Context, id uuid.UUID) *BuildItem {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryBuild queries the build edge of a BuildItem.
+func (c *BuildItemClient) QueryBuild(_m *BuildItem) *BuildQuery {
+	query := (&BuildClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(builditem.Table, builditem.FieldID, id),
+			sqlgraph.To(build.Table, build.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, builditem.BuildTable, builditem.BuildColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryEntity queries the entity edge of a BuildItem.
+func (c *BuildItemClient) QueryEntity(_m *BuildItem) *EntityQuery {
+	query := (&EntityClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(builditem.Table, builditem.FieldID, id),
+			sqlgraph.To(entity.Table, entity.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, builditem.EntityTable, builditem.EntityColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *BuildItemClient) Hooks() []Hook {
+	return c.hooks.BuildItem
+}
+
+// Interceptors returns the client interceptors.
+func (c *BuildItemClient) Interceptors() []Interceptor {
+	return c.inters.BuildItem
+}
+
+func (c *BuildItemClient) mutate(ctx context.Context, m *BuildItemMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&BuildItemCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&BuildItemUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&BuildItemUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&BuildItemDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown BuildItem mutation op: %q", m.Op())
+	}
+}
+
 // EntityClient is a client for the Entity schema.
 type EntityClient struct {
 	config
@@ -1263,6 +1617,38 @@ func (c *EntityClient) QueryAttachments(_m *Entity) *AttachmentQuery {
 			sqlgraph.From(entity.Table, entity.FieldID, id),
 			sqlgraph.To(attachment.Table, attachment.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, entity.AttachmentsTable, entity.AttachmentsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryBuildItems queries the build_items edge of a Entity.
+func (c *EntityClient) QueryBuildItems(_m *Entity) *BuildItemQuery {
+	query := (&BuildItemClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(entity.Table, entity.FieldID, id),
+			sqlgraph.To(builditem.Table, builditem.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, entity.BuildItemsTable, entity.BuildItemsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryPurchaseEntries queries the purchase_entries edge of a Entity.
+func (c *EntityClient) QueryPurchaseEntries(_m *Entity) *PurchaseEntryQuery {
+	query := (&PurchaseEntryClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(entity.Table, entity.FieldID, id),
+			sqlgraph.To(purchaseentry.Table, purchaseentry.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, entity.PurchaseEntriesTable, entity.PurchaseEntriesColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -2521,6 +2907,22 @@ func (c *GroupClient) QueryLabelTemplates(_m *Group) *LabelTemplateQuery {
 	return query
 }
 
+// QueryBuilds queries the builds edge of a Group.
+func (c *GroupClient) QueryBuilds(_m *Group) *BuildQuery {
+	query := (&BuildClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(group.Table, group.FieldID, id),
+			sqlgraph.To(build.Table, build.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, group.BuildsTable, group.BuildsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryUserGroups queries the user_groups edge of a Group.
 func (c *GroupClient) QueryUserGroups(_m *Group) *UserGroupQuery {
 	query := (&UserGroupClient{config: c.config}).Query()
@@ -3339,6 +3741,155 @@ func (c *PasswordResetTokensClient) mutate(ctx context.Context, m *PasswordReset
 	}
 }
 
+// PurchaseEntryClient is a client for the PurchaseEntry schema.
+type PurchaseEntryClient struct {
+	config
+}
+
+// NewPurchaseEntryClient returns a client for the PurchaseEntry from the given config.
+func NewPurchaseEntryClient(c config) *PurchaseEntryClient {
+	return &PurchaseEntryClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `purchaseentry.Hooks(f(g(h())))`.
+func (c *PurchaseEntryClient) Use(hooks ...Hook) {
+	c.hooks.PurchaseEntry = append(c.hooks.PurchaseEntry, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `purchaseentry.Intercept(f(g(h())))`.
+func (c *PurchaseEntryClient) Intercept(interceptors ...Interceptor) {
+	c.inters.PurchaseEntry = append(c.inters.PurchaseEntry, interceptors...)
+}
+
+// Create returns a builder for creating a PurchaseEntry entity.
+func (c *PurchaseEntryClient) Create() *PurchaseEntryCreate {
+	mutation := newPurchaseEntryMutation(c.config, OpCreate)
+	return &PurchaseEntryCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of PurchaseEntry entities.
+func (c *PurchaseEntryClient) CreateBulk(builders ...*PurchaseEntryCreate) *PurchaseEntryCreateBulk {
+	return &PurchaseEntryCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *PurchaseEntryClient) MapCreateBulk(slice any, setFunc func(*PurchaseEntryCreate, int)) *PurchaseEntryCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &PurchaseEntryCreateBulk{err: fmt.Errorf("calling to PurchaseEntryClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*PurchaseEntryCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &PurchaseEntryCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for PurchaseEntry.
+func (c *PurchaseEntryClient) Update() *PurchaseEntryUpdate {
+	mutation := newPurchaseEntryMutation(c.config, OpUpdate)
+	return &PurchaseEntryUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *PurchaseEntryClient) UpdateOne(_m *PurchaseEntry) *PurchaseEntryUpdateOne {
+	mutation := newPurchaseEntryMutation(c.config, OpUpdateOne, withPurchaseEntry(_m))
+	return &PurchaseEntryUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *PurchaseEntryClient) UpdateOneID(id uuid.UUID) *PurchaseEntryUpdateOne {
+	mutation := newPurchaseEntryMutation(c.config, OpUpdateOne, withPurchaseEntryID(id))
+	return &PurchaseEntryUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for PurchaseEntry.
+func (c *PurchaseEntryClient) Delete() *PurchaseEntryDelete {
+	mutation := newPurchaseEntryMutation(c.config, OpDelete)
+	return &PurchaseEntryDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *PurchaseEntryClient) DeleteOne(_m *PurchaseEntry) *PurchaseEntryDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *PurchaseEntryClient) DeleteOneID(id uuid.UUID) *PurchaseEntryDeleteOne {
+	builder := c.Delete().Where(purchaseentry.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &PurchaseEntryDeleteOne{builder}
+}
+
+// Query returns a query builder for PurchaseEntry.
+func (c *PurchaseEntryClient) Query() *PurchaseEntryQuery {
+	return &PurchaseEntryQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypePurchaseEntry},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a PurchaseEntry entity by its id.
+func (c *PurchaseEntryClient) Get(ctx context.Context, id uuid.UUID) (*PurchaseEntry, error) {
+	return c.Query().Where(purchaseentry.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *PurchaseEntryClient) GetX(ctx context.Context, id uuid.UUID) *PurchaseEntry {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryEntity queries the entity edge of a PurchaseEntry.
+func (c *PurchaseEntryClient) QueryEntity(_m *PurchaseEntry) *EntityQuery {
+	query := (&EntityClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(purchaseentry.Table, purchaseentry.FieldID, id),
+			sqlgraph.To(entity.Table, entity.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, purchaseentry.EntityTable, purchaseentry.EntityColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *PurchaseEntryClient) Hooks() []Hook {
+	return c.hooks.PurchaseEntry
+}
+
+// Interceptors returns the client interceptors.
+func (c *PurchaseEntryClient) Interceptors() []Interceptor {
+	return c.inters.PurchaseEntry
+}
+
+func (c *PurchaseEntryClient) mutate(ctx context.Context, m *PurchaseEntryMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&PurchaseEntryCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&PurchaseEntryUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&PurchaseEntryUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&PurchaseEntryDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown PurchaseEntry mutation op: %q", m.Op())
+	}
+}
+
 // TagClient is a client for the Tag schema.
 type TagClient struct {
 	config
@@ -4065,15 +4616,17 @@ func (c *UserGroupClient) mutate(ctx context.Context, m *UserGroupMutation) (Val
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		APIKey, Attachment, AuthRoles, AuthTokens, Entity, EntityField, EntityTemplate,
-		EntityType, Export, FederatedCredential, FederatedToken, Group,
-		GroupInvitationToken, LabelTemplate, MaintenanceEntry, Notifier,
-		PasswordResetTokens, Tag, TemplateField, User, UserGroup []ent.Hook
+		APIKey, Attachment, AuthRoles, AuthTokens, Build, BuildItem, Entity,
+		EntityField, EntityTemplate, EntityType, Export, FederatedCredential,
+		FederatedToken, Group, GroupInvitationToken, LabelTemplate, MaintenanceEntry,
+		Notifier, PasswordResetTokens, PurchaseEntry, Tag, TemplateField, User,
+		UserGroup []ent.Hook
 	}
 	inters struct {
-		APIKey, Attachment, AuthRoles, AuthTokens, Entity, EntityField, EntityTemplate,
-		EntityType, Export, FederatedCredential, FederatedToken, Group,
-		GroupInvitationToken, LabelTemplate, MaintenanceEntry, Notifier,
-		PasswordResetTokens, Tag, TemplateField, User, UserGroup []ent.Interceptor
+		APIKey, Attachment, AuthRoles, AuthTokens, Build, BuildItem, Entity,
+		EntityField, EntityTemplate, EntityType, Export, FederatedCredential,
+		FederatedToken, Group, GroupInvitationToken, LabelTemplate, MaintenanceEntry,
+		Notifier, PasswordResetTokens, PurchaseEntry, Tag, TemplateField, User,
+		UserGroup []ent.Interceptor
 	}
 )

@@ -14,12 +14,14 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/attachment"
+	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/builditem"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/entity"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/entityfield"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/entitytype"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/group"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/maintenanceentry"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/predicate"
+	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/purchaseentry"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/tag"
 )
 
@@ -40,6 +42,8 @@ type EntityQuery struct {
 	withFields             *EntityFieldQuery
 	withMaintenanceEntries *MaintenanceEntryQuery
 	withAttachments        *AttachmentQuery
+	withBuildItems         *BuildItemQuery
+	withPurchaseEntries    *PurchaseEntryQuery
 	withFKs                bool
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
@@ -297,6 +301,50 @@ func (_q *EntityQuery) QueryAttachments() *AttachmentQuery {
 	return query
 }
 
+// QueryBuildItems chains the current query on the "build_items" edge.
+func (_q *EntityQuery) QueryBuildItems() *BuildItemQuery {
+	query := (&BuildItemClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(entity.Table, entity.FieldID, selector),
+			sqlgraph.To(builditem.Table, builditem.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, entity.BuildItemsTable, entity.BuildItemsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryPurchaseEntries chains the current query on the "purchase_entries" edge.
+func (_q *EntityQuery) QueryPurchaseEntries() *PurchaseEntryQuery {
+	query := (&PurchaseEntryClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(entity.Table, entity.FieldID, selector),
+			sqlgraph.To(purchaseentry.Table, purchaseentry.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, entity.PurchaseEntriesTable, entity.PurchaseEntriesColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
 // First returns the first Entity entity from the query.
 // Returns a *NotFoundError when no Entity was found.
 func (_q *EntityQuery) First(ctx context.Context) (*Entity, error) {
@@ -499,6 +547,8 @@ func (_q *EntityQuery) Clone() *EntityQuery {
 		withFields:             _q.withFields.Clone(),
 		withMaintenanceEntries: _q.withMaintenanceEntries.Clone(),
 		withAttachments:        _q.withAttachments.Clone(),
+		withBuildItems:         _q.withBuildItems.Clone(),
+		withPurchaseEntries:    _q.withPurchaseEntries.Clone(),
 		// clone intermediate query.
 		sql:  _q.sql.Clone(),
 		path: _q.path,
@@ -615,6 +665,28 @@ func (_q *EntityQuery) WithAttachments(opts ...func(*AttachmentQuery)) *EntityQu
 	return _q
 }
 
+// WithBuildItems tells the query-builder to eager-load the nodes that are connected to
+// the "build_items" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *EntityQuery) WithBuildItems(opts ...func(*BuildItemQuery)) *EntityQuery {
+	query := (&BuildItemClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withBuildItems = query
+	return _q
+}
+
+// WithPurchaseEntries tells the query-builder to eager-load the nodes that are connected to
+// the "purchase_entries" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *EntityQuery) WithPurchaseEntries(opts ...func(*PurchaseEntryQuery)) *EntityQuery {
+	query := (&PurchaseEntryClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withPurchaseEntries = query
+	return _q
+}
+
 // GroupBy is used to group vertices by one or more fields/columns.
 // It is often used with aggregate functions, like: count, max, mean, min, sum.
 //
@@ -694,7 +766,7 @@ func (_q *EntityQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Entit
 		nodes       = []*Entity{}
 		withFKs     = _q.withFKs
 		_spec       = _q.querySpec()
-		loadedTypes = [10]bool{
+		loadedTypes = [12]bool{
 			_q.withGroup != nil,
 			_q.withParent != nil,
 			_q.withChildren != nil,
@@ -705,6 +777,8 @@ func (_q *EntityQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Entit
 			_q.withFields != nil,
 			_q.withMaintenanceEntries != nil,
 			_q.withAttachments != nil,
+			_q.withBuildItems != nil,
+			_q.withPurchaseEntries != nil,
 		}
 	)
 	if _q.withGroup != nil || _q.withParent != nil || _q.withLocation != nil || _q.withEntityType != nil {
@@ -796,6 +870,20 @@ func (_q *EntityQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Entit
 		if err := _q.loadAttachments(ctx, query, nodes,
 			func(n *Entity) { n.Edges.Attachments = []*Attachment{} },
 			func(n *Entity, e *Attachment) { n.Edges.Attachments = append(n.Edges.Attachments, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withBuildItems; query != nil {
+		if err := _q.loadBuildItems(ctx, query, nodes,
+			func(n *Entity) { n.Edges.BuildItems = []*BuildItem{} },
+			func(n *Entity, e *BuildItem) { n.Edges.BuildItems = append(n.Edges.BuildItems, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withPurchaseEntries; query != nil {
+		if err := _q.loadPurchaseEntries(ctx, query, nodes,
+			func(n *Entity) { n.Edges.PurchaseEntries = []*PurchaseEntry{} },
+			func(n *Entity, e *PurchaseEntry) { n.Edges.PurchaseEntries = append(n.Edges.PurchaseEntries, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -1140,6 +1228,66 @@ func (_q *EntityQuery) loadAttachments(ctx context.Context, query *AttachmentQue
 		node, ok := nodeids[*fk]
 		if !ok {
 			return fmt.Errorf(`unexpected referenced foreign-key "entity_attachments" returned %v for node %v`, *fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *EntityQuery) loadBuildItems(ctx context.Context, query *BuildItemQuery, nodes []*Entity, init func(*Entity), assign func(*Entity, *BuildItem)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[uuid.UUID]*Entity)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(builditem.FieldEntityID)
+	}
+	query.Where(predicate.BuildItem(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(entity.BuildItemsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.EntityID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "entity_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *EntityQuery) loadPurchaseEntries(ctx context.Context, query *PurchaseEntryQuery, nodes []*Entity, init func(*Entity), assign func(*Entity, *PurchaseEntry)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[uuid.UUID]*Entity)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(purchaseentry.FieldEntityID)
+	}
+	query.Where(predicate.PurchaseEntry(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(entity.PurchaseEntriesColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.EntityID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "entity_id" returned %v for node %v`, fk, n.ID)
 		}
 		assign(node, n)
 	}

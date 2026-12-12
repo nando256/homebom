@@ -9,6 +9,8 @@ import (
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/apikey"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/attachment"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/authtokens"
+	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/build"
+	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/builditem"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/entity"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/entityfield"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/entitytemplate"
@@ -22,6 +24,7 @@ import (
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/maintenanceentry"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/notifier"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/passwordresettokens"
+	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/purchaseentry"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/schema"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/tag"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/templatefield"
@@ -129,6 +132,78 @@ func init() {
 	authtokensDescID := authtokensMixinFields0[0].Descriptor()
 	// authtokens.DefaultID holds the default value on creation for the id field.
 	authtokens.DefaultID = authtokensDescID.Default.(func() uuid.UUID)
+	buildMixin := schema.Build{}.Mixin()
+	buildMixinFields0 := buildMixin[0].Fields()
+	_ = buildMixinFields0
+	buildFields := schema.Build{}.Fields()
+	_ = buildFields
+	// buildDescCreatedAt is the schema descriptor for created_at field.
+	buildDescCreatedAt := buildMixinFields0[1].Descriptor()
+	// build.DefaultCreatedAt holds the default value on creation for the created_at field.
+	build.DefaultCreatedAt = buildDescCreatedAt.Default.(func() time.Time)
+	// buildDescUpdatedAt is the schema descriptor for updated_at field.
+	buildDescUpdatedAt := buildMixinFields0[2].Descriptor()
+	// build.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	build.DefaultUpdatedAt = buildDescUpdatedAt.Default.(func() time.Time)
+	// build.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	build.UpdateDefaultUpdatedAt = buildDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// buildDescName is the schema descriptor for name field.
+	buildDescName := buildFields[0].Descriptor()
+	// build.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	build.NameValidator = func() func(string) error {
+		validators := buildDescName.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(name string) error {
+			for _, fn := range fns {
+				if err := fn(name); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// buildDescDescription is the schema descriptor for description field.
+	buildDescDescription := buildFields[1].Descriptor()
+	// build.DescriptionValidator is a validator for the "description" field. It is called by the builders before save.
+	build.DescriptionValidator = buildDescDescription.Validators[0].(func(string) error)
+	// buildDescStockConsumed is the schema descriptor for stock_consumed field.
+	buildDescStockConsumed := buildFields[3].Descriptor()
+	// build.DefaultStockConsumed holds the default value on creation for the stock_consumed field.
+	build.DefaultStockConsumed = buildDescStockConsumed.Default.(bool)
+	// buildDescID is the schema descriptor for id field.
+	buildDescID := buildMixinFields0[0].Descriptor()
+	// build.DefaultID holds the default value on creation for the id field.
+	build.DefaultID = buildDescID.Default.(func() uuid.UUID)
+	builditemMixin := schema.BuildItem{}.Mixin()
+	builditemMixinFields0 := builditemMixin[0].Fields()
+	_ = builditemMixinFields0
+	builditemFields := schema.BuildItem{}.Fields()
+	_ = builditemFields
+	// builditemDescCreatedAt is the schema descriptor for created_at field.
+	builditemDescCreatedAt := builditemMixinFields0[1].Descriptor()
+	// builditem.DefaultCreatedAt holds the default value on creation for the created_at field.
+	builditem.DefaultCreatedAt = builditemDescCreatedAt.Default.(func() time.Time)
+	// builditemDescUpdatedAt is the schema descriptor for updated_at field.
+	builditemDescUpdatedAt := builditemMixinFields0[2].Descriptor()
+	// builditem.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	builditem.DefaultUpdatedAt = builditemDescUpdatedAt.Default.(func() time.Time)
+	// builditem.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	builditem.UpdateDefaultUpdatedAt = builditemDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// builditemDescQuantity is the schema descriptor for quantity field.
+	builditemDescQuantity := builditemFields[2].Descriptor()
+	// builditem.QuantityValidator is a validator for the "quantity" field. It is called by the builders before save.
+	builditem.QuantityValidator = builditemDescQuantity.Validators[0].(func(int) error)
+	// builditemDescNotes is the schema descriptor for notes field.
+	builditemDescNotes := builditemFields[3].Descriptor()
+	// builditem.NotesValidator is a validator for the "notes" field. It is called by the builders before save.
+	builditem.NotesValidator = builditemDescNotes.Validators[0].(func(string) error)
+	// builditemDescID is the schema descriptor for id field.
+	builditemDescID := builditemMixinFields0[0].Descriptor()
+	// builditem.DefaultID holds the default value on creation for the id field.
+	builditem.DefaultID = builditemDescID.Default.(func() uuid.UUID)
 	entityMixin := schema.Entity{}.Mixin()
 	entityMixinFields0 := entityMixin[0].Fields()
 	_ = entityMixinFields0
@@ -844,6 +919,41 @@ func init() {
 	passwordresettokensDescID := passwordresettokensMixinFields0[0].Descriptor()
 	// passwordresettokens.DefaultID holds the default value on creation for the id field.
 	passwordresettokens.DefaultID = passwordresettokensDescID.Default.(func() uuid.UUID)
+	purchaseentryMixin := schema.PurchaseEntry{}.Mixin()
+	purchaseentryMixinFields0 := purchaseentryMixin[0].Fields()
+	_ = purchaseentryMixinFields0
+	purchaseentryFields := schema.PurchaseEntry{}.Fields()
+	_ = purchaseentryFields
+	// purchaseentryDescCreatedAt is the schema descriptor for created_at field.
+	purchaseentryDescCreatedAt := purchaseentryMixinFields0[1].Descriptor()
+	// purchaseentry.DefaultCreatedAt holds the default value on creation for the created_at field.
+	purchaseentry.DefaultCreatedAt = purchaseentryDescCreatedAt.Default.(func() time.Time)
+	// purchaseentryDescUpdatedAt is the schema descriptor for updated_at field.
+	purchaseentryDescUpdatedAt := purchaseentryMixinFields0[2].Descriptor()
+	// purchaseentry.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	purchaseentry.DefaultUpdatedAt = purchaseentryDescUpdatedAt.Default.(func() time.Time)
+	// purchaseentry.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	purchaseentry.UpdateDefaultUpdatedAt = purchaseentryDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// purchaseentryDescQuantity is the schema descriptor for quantity field.
+	purchaseentryDescQuantity := purchaseentryFields[1].Descriptor()
+	// purchaseentry.QuantityValidator is a validator for the "quantity" field. It is called by the builders before save.
+	purchaseentry.QuantityValidator = purchaseentryDescQuantity.Validators[0].(func(float64) error)
+	// purchaseentryDescUnitPrice is the schema descriptor for unit_price field.
+	purchaseentryDescUnitPrice := purchaseentryFields[2].Descriptor()
+	// purchaseentry.DefaultUnitPrice holds the default value on creation for the unit_price field.
+	purchaseentry.DefaultUnitPrice = purchaseentryDescUnitPrice.Default.(float64)
+	// purchaseentryDescPurchaseFrom is the schema descriptor for purchase_from field.
+	purchaseentryDescPurchaseFrom := purchaseentryFields[4].Descriptor()
+	// purchaseentry.PurchaseFromValidator is a validator for the "purchase_from" field. It is called by the builders before save.
+	purchaseentry.PurchaseFromValidator = purchaseentryDescPurchaseFrom.Validators[0].(func(string) error)
+	// purchaseentryDescNotes is the schema descriptor for notes field.
+	purchaseentryDescNotes := purchaseentryFields[5].Descriptor()
+	// purchaseentry.NotesValidator is a validator for the "notes" field. It is called by the builders before save.
+	purchaseentry.NotesValidator = purchaseentryDescNotes.Validators[0].(func(string) error)
+	// purchaseentryDescID is the schema descriptor for id field.
+	purchaseentryDescID := purchaseentryMixinFields0[0].Descriptor()
+	// purchaseentry.DefaultID holds the default value on creation for the id field.
+	purchaseentry.DefaultID = purchaseentryDescID.Default.(func() uuid.UUID)
 	tagMixin := schema.Tag{}.Mixin()
 	tagMixinFields0 := tagMixin[0].Fields()
 	_ = tagMixinFields0

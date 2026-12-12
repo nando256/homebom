@@ -102,9 +102,13 @@ type EntityEdges struct {
 	MaintenanceEntries []*MaintenanceEntry `json:"maintenance_entries,omitempty"`
 	// Attachments holds the value of the attachments edge.
 	Attachments []*Attachment `json:"attachments,omitempty"`
+	// BuildItems holds the value of the build_items edge.
+	BuildItems []*BuildItem `json:"build_items,omitempty"`
+	// PurchaseEntries holds the value of the purchase_entries edge.
+	PurchaseEntries []*PurchaseEntry `json:"purchase_entries,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [10]bool
+	loadedTypes [12]bool
 }
 
 // GroupOrErr returns the Group value or an error if the edge
@@ -203,6 +207,24 @@ func (e EntityEdges) AttachmentsOrErr() ([]*Attachment, error) {
 		return e.Attachments, nil
 	}
 	return nil, &NotLoadedError{edge: "attachments"}
+}
+
+// BuildItemsOrErr returns the BuildItems value or an error if the edge
+// was not loaded in eager-loading.
+func (e EntityEdges) BuildItemsOrErr() ([]*BuildItem, error) {
+	if e.loadedTypes[10] {
+		return e.BuildItems, nil
+	}
+	return nil, &NotLoadedError{edge: "build_items"}
+}
+
+// PurchaseEntriesOrErr returns the PurchaseEntries value or an error if the edge
+// was not loaded in eager-loading.
+func (e EntityEdges) PurchaseEntriesOrErr() ([]*PurchaseEntry, error) {
+	if e.loadedTypes[11] {
+		return e.PurchaseEntries, nil
+	}
+	return nil, &NotLoadedError{edge: "purchase_entries"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -490,6 +512,16 @@ func (_m *Entity) QueryMaintenanceEntries() *MaintenanceEntryQuery {
 // QueryAttachments queries the "attachments" edge of the Entity entity.
 func (_m *Entity) QueryAttachments() *AttachmentQuery {
 	return NewEntityClient(_m.config).QueryAttachments(_m)
+}
+
+// QueryBuildItems queries the "build_items" edge of the Entity entity.
+func (_m *Entity) QueryBuildItems() *BuildItemQuery {
+	return NewEntityClient(_m.config).QueryBuildItems(_m)
+}
+
+// QueryPurchaseEntries queries the "purchase_entries" edge of the Entity entity.
+func (_m *Entity) QueryPurchaseEntries() *PurchaseEntryQuery {
+	return NewEntityClient(_m.config).QueryPurchaseEntries(_m)
 }
 
 // Update returns a builder for updating this Entity.

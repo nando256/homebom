@@ -251,6 +251,25 @@ func (a *app) mountRoutes(r *chi.Mux, chain *errchain.ErrChain, repos *repo.AllR
 		r.Get("/entities/{id}/maintenance", chain.ToHandlerFunc(v1Ctrl.HandleMaintenanceLogGet(), userMW...))
 		r.Post("/entities/{id}/maintenance", chain.ToHandlerFunc(v1Ctrl.HandleMaintenanceEntryCreate(), userMW...))
 
+		// Builds & BOM endpoints
+		r.Get("/builds", chain.ToHandlerFunc(v1Ctrl.HandleBuildsGetAll(), userMW...))
+		r.Post("/builds", chain.ToHandlerFunc(v1Ctrl.HandleBuildsCreate(), userMW...))
+		r.Get("/builds/{id}", chain.ToHandlerFunc(v1Ctrl.HandleBuildsGet(), userMW...))
+		r.Put("/builds/{id}", chain.ToHandlerFunc(v1Ctrl.HandleBuildsUpdate(), userMW...))
+		r.Delete("/builds/{id}", chain.ToHandlerFunc(v1Ctrl.HandleBuildsDelete(), userMW...))
+		r.Post("/builds/{id}/consume", chain.ToHandlerFunc(v1Ctrl.HandleBuildsConsume(), userMW...))
+		r.Post("/builds/{id}/release", chain.ToHandlerFunc(v1Ctrl.HandleBuildsRelease(), userMW...))
+		r.Get("/items/{id}/builds", chain.ToHandlerFunc(v1Ctrl.HandleItemBuildsGet(), userMW...))
+		r.Get("/entities/{id}/builds", chain.ToHandlerFunc(v1Ctrl.HandleItemBuildsGet(), userMW...))
+
+		// Purchase history / lots endpoints
+		r.Get("/items/{id}/purchases", chain.ToHandlerFunc(v1Ctrl.HandleItemPurchasesGet(), userMW...))
+		r.Post("/items/{id}/purchases", chain.ToHandlerFunc(v1Ctrl.HandleItemPurchaseCreate(), userMW...))
+		r.Get("/entities/{id}/purchases", chain.ToHandlerFunc(v1Ctrl.HandleItemPurchasesGet(), userMW...))
+		r.Post("/entities/{id}/purchases", chain.ToHandlerFunc(v1Ctrl.HandleItemPurchaseCreate(), userMW...))
+		r.Put("/purchases/{id}", chain.ToHandlerFunc(v1Ctrl.HandlePurchaseUpdate(), userMW...))
+		r.Delete("/purchases/{id}", chain.ToHandlerFunc(v1Ctrl.HandlePurchaseDelete(), userMW...))
+
 		r.Get("/assets/{id}", chain.ToHandlerFunc(v1Ctrl.HandleAssetGet(), userMW...))
 
 		// Entity Templates

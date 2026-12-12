@@ -47,6 +47,8 @@
   import DetailsSection from "~/components/global/DetailsSection/DetailsSection.vue";
   import ItemAttachmentsList from "~/components/Item/AttachmentsList.vue";
   import ItemViewSelectable from "~/components/Item/View/Selectable.vue";
+  import BuildItemUsedInBuilds from "~/components/Build/ItemUsedInBuilds.vue";
+  import ItemPurchaseHistory from "~/components/Item/PurchaseHistory.vue";
 
   const { t } = useI18n();
 
@@ -909,6 +911,8 @@
             <DetailsSection :details="purchaseDetails" />
           </BaseCard>
 
+          <ItemPurchaseHistory :item="item" @updated="refresh" />
+
           <BaseCard v-if="showWarranty" collapsable>
             <template #title> {{ $t("items.warranty_details") }} </template>
             <DetailsSection :details="warrantyDetails" />
@@ -918,6 +922,8 @@
             <template #title> {{ $t("items.sold_details") }} </template>
             <DetailsSection :details="soldDetails" />
           </BaseCard>
+
+          <BuildItemUsedInBuilds :item-id="item.id" />
         </template>
       </div>
     </section>

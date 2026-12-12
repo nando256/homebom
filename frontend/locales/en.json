@@ -862,7 +862,9 @@
         "total_items": "Total Items",
         "total_locations": "Total Locations",
         "total_tags": "Total Tags",
-        "total_value": "Total Value"
+        "total_value": "Total Value",
+        "stock_value": "Stock Value",
+        "built_value": "Built Value"
     },
     "index": {
         "back_to_login": "Back to login",
@@ -1167,7 +1169,8 @@
         "scanner": "Scanner",
         "search": "Search",
         "templates": "Templates",
-        "label_templates": "Label Templates"
+        "label_templates": "Label Templates",
+        "builds": "Builds"
     },
     "pages": {
         "templates": {
@@ -1532,6 +1535,115 @@
             "batch": "Batch print",
             "batch_sub": "Pick many items or locations, choose a template and print to a label printer, a PDF or a sheet.",
             "batch_button": "Batch print"
+        }
+    },
+    "builds": {
+        "title": "Builds",
+        "subtitle": "Manage project Bills of Materials (BOM) and track component stock consumption.",
+        "new_build": "New Build",
+        "no_builds": "No builds yet. Create one to start tracking a Bill of Materials.",
+        "no_matching_builds": "No builds match your filters.",
+        "search_placeholder": "Search builds...",
+        "filter_all": "All",
+        "status": {
+            "draft": "Draft",
+            "built": "Built",
+            "disassembled": "Disassembled"
+        },
+        "fields": {
+            "name": "Build Name",
+            "description": "Description / Notes",
+            "status": "Status",
+            "total_cost": "Total Cost",
+            "parts_count": "Parts",
+            "buildable": "Buildable",
+            "shortage": "Shortage",
+            "consumed_at": "Stock Consumed At"
+        },
+        "bom": {
+            "title": "Bill of Materials (BOM)",
+            "add_part": "Add Part",
+            "select_part": "Select an inventory item...",
+            "part_name": "Part",
+            "required_qty": "Required",
+            "in_stock": "In Stock",
+            "total_stock": "Total Stock",
+            "used_in_builds": "In Use",
+            "available": "Available",
+            "availability": "Status",
+            "unit_price": "Unit Price",
+            "line_total": "Subtotal",
+            "notes": "Notes",
+            "notes_placeholder": "Mounting position / reference...",
+            "empty": "No parts added to this BOM yet.",
+            "ok": "In Stock",
+            "short_by": "Short {count}",
+            "locked_notice": "BOM items are locked because stock has already been consumed. Release stock first to modify parts or quantities."
+        },
+        "actions": {
+            "save": "Save Changes",
+            "consume": "Consume Stock & Build",
+            "release": "Release Stock",
+            "delete": "Delete Build",
+            "delete_restore": "Delete & Restore Stock",
+            "delete_keep": "Delete Only"
+        },
+        "confirm": {
+            "save_with_shortage": "One or more parts exceed the currently available stock (inventory registration may be pending). Save this build anyway?",
+            "consume": "Consume the required quantities from inventory for all parts in this build and mark it as Built?",
+            "consume_with_shortage": "Some parts do not have enough available stock. Consume stock and mark this build as Built anyway? (Available stock may become negative until inventory is updated.)",
+            "release": "Return the consumed part quantities back to inventory and mark this build as Disassembled?",
+            "delete": "Are you sure you want to delete this build?",
+            "delete_consumed_title": "Delete Consumed Build",
+            "delete_consumed_description": "This build currently has stock consumed from inventory. Would you like to restore the part quantities back to inventory before deleting?"
+        },
+        "used_in": {
+            "title": "Used in Builds",
+            "summary": "Used in {count} builds ({total} total)",
+            "stock_summary": "Stock: {total} · In Use: {used} · Available: {available}",
+            "empty": "This item is not used in any builds.",
+            "consumed_badge": "Consumed",
+            "qty_used": "Qty: {qty}"
+        },
+        "toast": {
+            "load_failed": "Failed to load builds",
+            "load_one_failed": "Failed to load build",
+            "created": "Build created",
+            "create_failed": "Failed to create build",
+            "updated": "Build updated",
+            "update_failed": "Failed to update build",
+            "deleted": "Build deleted",
+            "delete_failed": "Failed to delete build",
+            "consumed": "Stock consumed and build completed",
+            "consume_failed": "Failed to consume stock",
+            "released": "Stock released back to inventory",
+            "release_failed": "Failed to release stock",
+            "duplicate_part": "This part is already in the BOM",
+            "select_part_first": "Please select a part to add"
+        }
+    },
+    "purchases": {
+        "title": "Purchase History",
+        "add": "Add Purchase",
+        "modal_title": "Record Purchase",
+        "summary": "{count} purchases · {total} units · Avg {avg}",
+        "empty": "No purchase history entries yet. Record additional purchases here to track multiple vendors/dates and auto-calculate weighted average unit price.",
+        "fields": {
+            "date": "Purchase Date",
+            "vendor": "Purchased From",
+            "quantity": "Quantity",
+            "unit_price": "Unit Price",
+            "total": "Total",
+            "notes": "Notes",
+            "add_to_stock": "Add quantity to current stock",
+            "seed_existing": "Also record existing item purchase info as initial entry"
+        },
+        "confirm_delete": "Delete this purchase entry and subtract its quantity from current stock?",
+        "toast": {
+            "created": "Purchase recorded and item summary updated",
+            "create_failed": "Failed to record purchase",
+            "deleted": "Purchase entry deleted",
+            "delete_failed": "Failed to delete purchase entry"
         }
     }
 }

@@ -1294,6 +1294,8 @@ export interface GroupInvitation {
 
 export interface GroupStatistics {
   totalItemPrice: number;
+  stockValue: number;
+  builtValue: number;
   totalItems: number;
   totalLocations: number;
   totalTags: number;
@@ -1874,4 +1876,125 @@ export interface ExternalAttachmentRequest {
 export interface ValidateErrorResponse {
   error: string;
   fields: string;
+}
+
+export type BuildStatus = "draft" | "built" | "disassembled";
+
+export interface BuildItemInput {
+  itemId: string;
+  quantity: number;
+  notes?: string;
+}
+
+export interface BuildCreate {
+  name: string;
+  description?: string;
+  status?: BuildStatus;
+  items?: BuildItemInput[];
+}
+
+export interface BuildUpdate {
+  name: string;
+  description?: string;
+  status?: BuildStatus;
+  items?: BuildItemInput[];
+}
+
+export interface BuildItemOut {
+  id: string;
+  itemId: string;
+  itemName: string;
+  manufacturer: string;
+  modelNumber: string;
+  quantity: number;
+  inStock: number;
+  available: number;
+  usedInBuilds: number;
+  totalStock: number;
+  shortage: number;
+  unitPrice: number;
+  lineTotal: number;
+  notes: string;
+}
+
+export interface BuildSummary {
+  id: string;
+  name: string;
+  description: string;
+  status: BuildStatus;
+  stockConsumed: boolean;
+  consumedAt?: Date | string;
+  itemCount: number;
+  totalPartQuantity: number;
+  totalCost: number;
+  hasShortage: boolean;
+  shortageCount: number;
+  buildableCount: number;
+  createdAt: Date | string;
+  updatedAt: Date | string;
+}
+
+export interface BuildOut extends BuildSummary {
+  items: BuildItemOut[];
+}
+
+export interface ItemBuildUsage {
+  buildId: string;
+  buildName: string;
+  status: BuildStatus;
+  stockConsumed: boolean;
+  quantity: number;
+  notes: string;
+  updatedAt: Date | string;
+}
+
+export interface ItemBuildsResponse {
+  itemId: string;
+  buildCount: number;
+  totalQuantity: number;
+  consumedQuantity: number;
+  availableQuantity: number;
+  totalStock: number;
+  builds: ItemBuildUsage[];
+}
+
+export interface PurchaseEntryCreate {
+  quantity: number;
+  unitPrice: number;
+  purchaseDate?: string;
+  purchaseFrom?: string;
+  notes?: string;
+  addToStock?: boolean;
+  seedExisting?: boolean;
+}
+
+export interface PurchaseEntryUpdate {
+  quantity: number;
+  unitPrice: number;
+  purchaseDate?: string;
+  purchaseFrom?: string;
+  notes?: string;
+  adjustStock?: boolean;
+}
+
+export interface PurchaseEntryOut {
+  id: string;
+  itemId: string;
+  quantity: number;
+  unitPrice: number;
+  totalPrice: number;
+  purchaseDate?: Date | string;
+  purchaseFrom: string;
+  notes: string;
+  createdAt: Date | string;
+  updatedAt: Date | string;
+}
+
+export interface PurchaseEntriesResponse {
+  itemId: string;
+  purchaseCount: number;
+  totalQuantity: number;
+  totalSpent: number;
+  averageUnitPrice: number;
+  entries: PurchaseEntryOut[];
 }
