@@ -12,6 +12,7 @@
   import MdiContentSaveEdit from "~icons/mdi/content-save-edit";
   import MdiDotsVertical from "~icons/mdi/dots-vertical";
   import MdiMapMarkerOutline from "~icons/mdi/map-marker-outline";
+  import MdiOpenInNew from "~icons/mdi/open-in-new";
   import { Separator } from "@/components/ui/separator";
   import {
     DropdownMenu,
@@ -84,6 +85,38 @@
     }
     return data;
   });
+
+  const { data: itemPurchases, refresh: refreshItemPurchases } = useAsyncData(
+    () => itemId.value + "_purchases_summary",
+    async () => {
+      if (!itemId.value) return null;
+      const { data, error } = await api.items.getPurchases(itemId.value);
+      if (error || !data) return null;
+      return data;
+    },
+    { watch: [itemId] }
+  );
+
+  const latestOrderUrl = computed<string | null>(() => {
+    const latest = itemPurchases.value?.entries?.[0];
+    const raw = latest?.purchaseUrl?.trim();
+    if (raw && (raw.startsWith("https://") || raw.startsWith("http://"))) {
+      return raw;
+    }
+    const vendor = (latest?.purchaseFrom || item.value?.purchaseFrom || "").toLowerCase();
+    if (vendor.includes("aliexpress")) {
+      return "https://www.aliexpress.com/p/order/index.html";
+    }
+    if (vendor.includes("amazon")) {
+      return "https://www.amazon.co.jp/gp/your-account/order-history";
+    }
+    return null;
+  });
+
+  async function refreshWithPurchases() {
+    await Promise.all([refresh(), refreshItemPurchases()]);
+  }
+
   onMounted(() => {
     refresh();
   });
@@ -756,6 +789,12 @@
               </div>
             </div>
             <div class="ml-auto mt-2 flex flex-wrap items-center justify-between gap-2">
+              <Button v-if="latestOrderUrl" as-child variant="outline" size="sm">
+                <a :href="latestOrderUrl" target="_blank" rel="noopener noreferrer">
+                  <MdiOpenInNew class="mr-1.5 size-4" />
+                  <span>{{ $t("purchases.check_order_page") }}</span>
+                </a>
+              </Button>
               <LabelTemplatePrintButton :id="item.id" type="item" />
               <PageQRCode />
               <Button class="w-9 md:w-auto" :aria-label="$t('global.create_subitem')" @click="createSubitem">
@@ -911,7 +950,7 @@
             <DetailsSection :details="purchaseDetails" />
           </BaseCard>
 
-          <ItemPurchaseHistory :item="item" @updated="refresh" />
+          <ItemPurchaseHistory :item="item" @updated="refreshWithPurchases" />
 
           <BaseCard v-if="showWarranty" collapsable>
             <template #title> {{ $t("items.warranty_details") }} </template>

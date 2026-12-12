@@ -787,22 +787,32 @@
         "title": "購入履歴 (追加購入)",
         "add": "追加購入を登録",
         "modal_title": "購入履歴を登録",
+        "modal_edit_title": "購入履歴を編集",
         "summary": "{count}回購入 · 合計 {total}個 · 平均単価 {avg}",
+        "order_detail_link": "注文詳細",
+        "check_order_page": "注文ページを確認",
         "empty": "購入履歴がまだありません。追加購入した際はここから購入日・購入先・単価・数量を登録すると、在庫数と加重平均単価が自動更新されます。",
         "fields": {
             "date": "購入日",
             "vendor": "購入先",
+            "sku": "SKU",
+            "order_number": "注文番号",
+            "purchase_url": "注文・商品URL",
             "quantity": "数量",
             "unit_price": "単価",
             "total": "小計",
             "notes": "備考",
             "add_to_stock": "この数量を現在の在庫数に加算する",
+            "adjust_stock": "数量変更分を現在の在庫数に反映する",
             "seed_existing": "現在のアイテム購入情報も初回履歴として引き継ぐ"
         },
         "confirm_delete": "この購入履歴を削除し、その数量を現在の在庫から減算しますか？",
         "toast": {
             "created": "購入履歴を登録し、在庫と平均単価を更新しました",
             "create_failed": "購入履歴の登録に失敗しました",
+            "updated": "購入履歴を更新し、在庫と平均単価を更新しました",
+            "update_failed": "購入履歴の更新に失敗しました",
+            "duplicate_order": "この注文番号の購入履歴は既に登録されています",
             "deleted": "購入履歴を削除しました",
             "delete_failed": "購入履歴の削除に失敗しました"
         }

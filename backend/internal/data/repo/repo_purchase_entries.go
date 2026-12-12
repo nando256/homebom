@@ -6,6 +6,7 @@ import (
 	"math"
 	"net/http"
 	"sort"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -32,6 +33,9 @@ type (
 		PurchaseDate types.Date `json:"purchaseDate"`
 		PurchaseFrom string     `json:"purchaseFrom" validate:"max=255"`
 		Notes        string     `json:"notes"        validate:"max=1000"`
+		SKU          string     `json:"sku"          validate:"max=255"`
+		OrderNumber  string     `json:"orderNumber"  validate:"max=255"`
+		PurchaseURL  string     `json:"purchaseUrl"  validate:"max=2048"`
 		AddToStock   *bool      `json:"addToStock"`
 		SeedExisting bool       `json:"seedExisting"`
 	}
@@ -43,6 +47,9 @@ type (
 		PurchaseDate types.Date `json:"purchaseDate"`
 		PurchaseFrom string     `json:"purchaseFrom" validate:"max=255"`
 		Notes        string     `json:"notes"        validate:"max=1000"`
+		SKU          string     `json:"sku"          validate:"max=255"`
+		OrderNumber  string     `json:"orderNumber"  validate:"max=255"`
+		PurchaseURL  string     `json:"purchaseUrl"  validate:"max=2048"`
 		AdjustStock  *bool      `json:"adjustStock"`
 	}
 
@@ -55,6 +62,9 @@ type (
 		PurchaseDate *time.Time `json:"purchaseDate,omitempty"`
 		PurchaseFrom string     `json:"purchaseFrom"`
 		Notes        string     `json:"notes"`
+		SKU          string     `json:"sku"`
+		OrderNumber  string     `json:"orderNumber"`
+		PurchaseURL  string     `json:"purchaseUrl"`
 		CreatedAt    time.Time  `json:"createdAt"`
 		UpdatedAt    time.Time  `json:"updatedAt"`
 	}
@@ -85,6 +95,9 @@ func mapPurchaseEntryOut(pe *ent.PurchaseEntry) PurchaseEntryOut {
 		PurchaseDate: pe.PurchaseDate,
 		PurchaseFrom: pe.PurchaseFrom,
 		Notes:        pe.Notes,
+		SKU:          pe.Sku,
+		OrderNumber:  pe.OrderNumber,
+		PurchaseURL:  pe.PurchaseURL,
 		CreatedAt:    pe.CreatedAt,
 		UpdatedAt:    pe.UpdatedAt,
 	}
@@ -205,6 +218,32 @@ func (r *PurchaseEntryRepository) Create(ctx context.Context, gid, itemID uuid.U
 		return PurchaseEntriesResponse{}, err
 	}
 
+	sku := strings.TrimSpace(data.SKU)
+	orderNumber := strings.TrimSpace(data.OrderNumber)
+	purchaseURL := strings.TrimSpace(data.PurchaseURL)
+
+	// Prevent duplicate registration for the same orderNumber (and sku when specified)
+	if orderNumber != "" {
+		dupQ := tx.PurchaseEntry.Query().
+			Where(
+				purchaseentry.EntityID(itemID),
+				purchaseentry.OrderNumber(orderNumber),
+			)
+		if sku != "" {
+			dupQ = dupQ.Where(purchaseentry.Sku(sku))
+		}
+		exists, err := dupQ.Exist(ctx)
+		if err != nil {
+			return PurchaseEntriesResponse{}, err
+		}
+		if exists {
+			return PurchaseEntriesResponse{}, validate.NewRequestError(
+				errors.New("purchase entry with this orderNumber already exists"),
+				http.StatusConflict,
+			)
+		}
+	}
+
 	// Optionally preserve existing item purchase details as the initial purchase entry
 	if data.SeedExisting {
 		existingCount, err := tx.PurchaseEntry.Query().
@@ -249,7 +288,10 @@ func (r *PurchaseEntryRepository) Create(ctx context.Context, gid, itemID uuid.U
 		SetQuantity(data.Quantity).
 		SetUnitPrice(data.UnitPrice).
 		SetPurchaseFrom(data.PurchaseFrom).
-		SetNotes(data.Notes)
+		SetNotes(data.Notes).
+		SetSku(sku).
+		SetOrderNumber(orderNumber).
+		SetPurchaseURL(purchaseURL)
 
 	if !data.PurchaseDate.Time().IsZero() {
 		createQ.SetPurchaseDate(data.PurchaseDate.Time())
@@ -307,13 +349,42 @@ func (r *PurchaseEntryRepository) Update(ctx context.Context, gid uuid.UUID, dat
 		return PurchaseEntriesResponse{}, err
 	}
 
+	sku := strings.TrimSpace(data.SKU)
+	orderNumber := strings.TrimSpace(data.OrderNumber)
+	purchaseURL := strings.TrimSpace(data.PurchaseURL)
+
+	if orderNumber != "" {
+		dupQ := tx.PurchaseEntry.Query().
+			Where(
+				purchaseentry.IDNEQ(pe.ID),
+				purchaseentry.EntityID(pe.EntityID),
+				purchaseentry.OrderNumber(orderNumber),
+			)
+		if sku != "" {
+			dupQ = dupQ.Where(purchaseentry.Sku(sku))
+		}
+		exists, err := dupQ.Exist(ctx)
+		if err != nil {
+			return PurchaseEntriesResponse{}, err
+		}
+		if exists {
+			return PurchaseEntriesResponse{}, validate.NewRequestError(
+				errors.New("purchase entry with this orderNumber already exists"),
+				http.StatusConflict,
+			)
+		}
+	}
+
 	delta := data.Quantity - pe.Quantity
 
 	upd := tx.PurchaseEntry.UpdateOneID(pe.ID).
 		SetQuantity(data.Quantity).
 		SetUnitPrice(data.UnitPrice).
 		SetPurchaseFrom(data.PurchaseFrom).
-		SetNotes(data.Notes)
+		SetNotes(data.Notes).
+		SetSku(sku).
+		SetOrderNumber(orderNumber).
+		SetPurchaseURL(purchaseURL)
 
 	if !data.PurchaseDate.Time().IsZero() {
 		upd.SetPurchaseDate(data.PurchaseDate.Time())

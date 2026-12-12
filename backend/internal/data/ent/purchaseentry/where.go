@@ -96,6 +96,21 @@ func Notes(v string) predicate.PurchaseEntry {
 	return predicate.PurchaseEntry(sql.FieldEQ(FieldNotes, v))
 }
 
+// Sku applies equality check predicate on the "sku" field. It's identical to SkuEQ.
+func Sku(v string) predicate.PurchaseEntry {
+	return predicate.PurchaseEntry(sql.FieldEQ(FieldSku, v))
+}
+
+// OrderNumber applies equality check predicate on the "order_number" field. It's identical to OrderNumberEQ.
+func OrderNumber(v string) predicate.PurchaseEntry {
+	return predicate.PurchaseEntry(sql.FieldEQ(FieldOrderNumber, v))
+}
+
+// PurchaseURL applies equality check predicate on the "purchase_url" field. It's identical to PurchaseURLEQ.
+func PurchaseURL(v string) predicate.PurchaseEntry {
+	return predicate.PurchaseEntry(sql.FieldEQ(FieldPurchaseURL, v))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.PurchaseEntry {
 	return predicate.PurchaseEntry(sql.FieldEQ(FieldCreatedAt, v))
@@ -474,6 +489,231 @@ func NotesEqualFold(v string) predicate.PurchaseEntry {
 // NotesContainsFold applies the ContainsFold predicate on the "notes" field.
 func NotesContainsFold(v string) predicate.PurchaseEntry {
 	return predicate.PurchaseEntry(sql.FieldContainsFold(FieldNotes, v))
+}
+
+// SkuEQ applies the EQ predicate on the "sku" field.
+func SkuEQ(v string) predicate.PurchaseEntry {
+	return predicate.PurchaseEntry(sql.FieldEQ(FieldSku, v))
+}
+
+// SkuNEQ applies the NEQ predicate on the "sku" field.
+func SkuNEQ(v string) predicate.PurchaseEntry {
+	return predicate.PurchaseEntry(sql.FieldNEQ(FieldSku, v))
+}
+
+// SkuIn applies the In predicate on the "sku" field.
+func SkuIn(vs ...string) predicate.PurchaseEntry {
+	return predicate.PurchaseEntry(sql.FieldIn(FieldSku, vs...))
+}
+
+// SkuNotIn applies the NotIn predicate on the "sku" field.
+func SkuNotIn(vs ...string) predicate.PurchaseEntry {
+	return predicate.PurchaseEntry(sql.FieldNotIn(FieldSku, vs...))
+}
+
+// SkuGT applies the GT predicate on the "sku" field.
+func SkuGT(v string) predicate.PurchaseEntry {
+	return predicate.PurchaseEntry(sql.FieldGT(FieldSku, v))
+}
+
+// SkuGTE applies the GTE predicate on the "sku" field.
+func SkuGTE(v string) predicate.PurchaseEntry {
+	return predicate.PurchaseEntry(sql.FieldGTE(FieldSku, v))
+}
+
+// SkuLT applies the LT predicate on the "sku" field.
+func SkuLT(v string) predicate.PurchaseEntry {
+	return predicate.PurchaseEntry(sql.FieldLT(FieldSku, v))
+}
+
+// SkuLTE applies the LTE predicate on the "sku" field.
+func SkuLTE(v string) predicate.PurchaseEntry {
+	return predicate.PurchaseEntry(sql.FieldLTE(FieldSku, v))
+}
+
+// SkuContains applies the Contains predicate on the "sku" field.
+func SkuContains(v string) predicate.PurchaseEntry {
+	return predicate.PurchaseEntry(sql.FieldContains(FieldSku, v))
+}
+
+// SkuHasPrefix applies the HasPrefix predicate on the "sku" field.
+func SkuHasPrefix(v string) predicate.PurchaseEntry {
+	return predicate.PurchaseEntry(sql.FieldHasPrefix(FieldSku, v))
+}
+
+// SkuHasSuffix applies the HasSuffix predicate on the "sku" field.
+func SkuHasSuffix(v string) predicate.PurchaseEntry {
+	return predicate.PurchaseEntry(sql.FieldHasSuffix(FieldSku, v))
+}
+
+// SkuIsNil applies the IsNil predicate on the "sku" field.
+func SkuIsNil() predicate.PurchaseEntry {
+	return predicate.PurchaseEntry(sql.FieldIsNull(FieldSku))
+}
+
+// SkuNotNil applies the NotNil predicate on the "sku" field.
+func SkuNotNil() predicate.PurchaseEntry {
+	return predicate.PurchaseEntry(sql.FieldNotNull(FieldSku))
+}
+
+// SkuEqualFold applies the EqualFold predicate on the "sku" field.
+func SkuEqualFold(v string) predicate.PurchaseEntry {
+	return predicate.PurchaseEntry(sql.FieldEqualFold(FieldSku, v))
+}
+
+// SkuContainsFold applies the ContainsFold predicate on the "sku" field.
+func SkuContainsFold(v string) predicate.PurchaseEntry {
+	return predicate.PurchaseEntry(sql.FieldContainsFold(FieldSku, v))
+}
+
+// OrderNumberEQ applies the EQ predicate on the "order_number" field.
+func OrderNumberEQ(v string) predicate.PurchaseEntry {
+	return predicate.PurchaseEntry(sql.FieldEQ(FieldOrderNumber, v))
+}
+
+// OrderNumberNEQ applies the NEQ predicate on the "order_number" field.
+func OrderNumberNEQ(v string) predicate.PurchaseEntry {
+	return predicate.PurchaseEntry(sql.FieldNEQ(FieldOrderNumber, v))
+}
+
+// OrderNumberIn applies the In predicate on the "order_number" field.
+func OrderNumberIn(vs ...string) predicate.PurchaseEntry {
+	return predicate.PurchaseEntry(sql.FieldIn(FieldOrderNumber, vs...))
+}
+
+// OrderNumberNotIn applies the NotIn predicate on the "order_number" field.
+func OrderNumberNotIn(vs ...string) predicate.PurchaseEntry {
+	return predicate.PurchaseEntry(sql.FieldNotIn(FieldOrderNumber, vs...))
+}
+
+// OrderNumberGT applies the GT predicate on the "order_number" field.
+func OrderNumberGT(v string) predicate.PurchaseEntry {
+	return predicate.PurchaseEntry(sql.FieldGT(FieldOrderNumber, v))
+}
+
+// OrderNumberGTE applies the GTE predicate on the "order_number" field.
+func OrderNumberGTE(v string) predicate.PurchaseEntry {
+	return predicate.PurchaseEntry(sql.FieldGTE(FieldOrderNumber, v))
+}
+
+// OrderNumberLT applies the LT predicate on the "order_number" field.
+func OrderNumberLT(v string) predicate.PurchaseEntry {
+	return predicate.PurchaseEntry(sql.FieldLT(FieldOrderNumber, v))
+}
+
+// OrderNumberLTE applies the LTE predicate on the "order_number" field.
+func OrderNumberLTE(v string) predicate.PurchaseEntry {
+	return predicate.PurchaseEntry(sql.FieldLTE(FieldOrderNumber, v))
+}
+
+// OrderNumberContains applies the Contains predicate on the "order_number" field.
+func OrderNumberContains(v string) predicate.PurchaseEntry {
+	return predicate.PurchaseEntry(sql.FieldContains(FieldOrderNumber, v))
+}
+
+// OrderNumberHasPrefix applies the HasPrefix predicate on the "order_number" field.
+func OrderNumberHasPrefix(v string) predicate.PurchaseEntry {
+	return predicate.PurchaseEntry(sql.FieldHasPrefix(FieldOrderNumber, v))
+}
+
+// OrderNumberHasSuffix applies the HasSuffix predicate on the "order_number" field.
+func OrderNumberHasSuffix(v string) predicate.PurchaseEntry {
+	return predicate.PurchaseEntry(sql.FieldHasSuffix(FieldOrderNumber, v))
+}
+
+// OrderNumberIsNil applies the IsNil predicate on the "order_number" field.
+func OrderNumberIsNil() predicate.PurchaseEntry {
+	return predicate.PurchaseEntry(sql.FieldIsNull(FieldOrderNumber))
+}
+
+// OrderNumberNotNil applies the NotNil predicate on the "order_number" field.
+func OrderNumberNotNil() predicate.PurchaseEntry {
+	return predicate.PurchaseEntry(sql.FieldNotNull(FieldOrderNumber))
+}
+
+// OrderNumberEqualFold applies the EqualFold predicate on the "order_number" field.
+func OrderNumberEqualFold(v string) predicate.PurchaseEntry {
+	return predicate.PurchaseEntry(sql.FieldEqualFold(FieldOrderNumber, v))
+}
+
+// OrderNumberContainsFold applies the ContainsFold predicate on the "order_number" field.
+func OrderNumberContainsFold(v string) predicate.PurchaseEntry {
+	return predicate.PurchaseEntry(sql.FieldContainsFold(FieldOrderNumber, v))
+}
+
+// PurchaseURLEQ applies the EQ predicate on the "purchase_url" field.
+func PurchaseURLEQ(v string) predicate.PurchaseEntry {
+	return predicate.PurchaseEntry(sql.FieldEQ(FieldPurchaseURL, v))
+}
+
+// PurchaseURLNEQ applies the NEQ predicate on the "purchase_url" field.
+func PurchaseURLNEQ(v string) predicate.PurchaseEntry {
+	return predicate.PurchaseEntry(sql.FieldNEQ(FieldPurchaseURL, v))
+}
+
+// PurchaseURLIn applies the In predicate on the "purchase_url" field.
+func PurchaseURLIn(vs ...string) predicate.PurchaseEntry {
+	return predicate.PurchaseEntry(sql.FieldIn(FieldPurchaseURL, vs...))
+}
+
+// PurchaseURLNotIn applies the NotIn predicate on the "purchase_url" field.
+func PurchaseURLNotIn(vs ...string) predicate.PurchaseEntry {
+	return predicate.PurchaseEntry(sql.FieldNotIn(FieldPurchaseURL, vs...))
+}
+
+// PurchaseURLGT applies the GT predicate on the "purchase_url" field.
+func PurchaseURLGT(v string) predicate.PurchaseEntry {
+	return predicate.PurchaseEntry(sql.FieldGT(FieldPurchaseURL, v))
+}
+
+// PurchaseURLGTE applies the GTE predicate on the "purchase_url" field.
+func PurchaseURLGTE(v string) predicate.PurchaseEntry {
+	return predicate.PurchaseEntry(sql.FieldGTE(FieldPurchaseURL, v))
+}
+
+// PurchaseURLLT applies the LT predicate on the "purchase_url" field.
+func PurchaseURLLT(v string) predicate.PurchaseEntry {
+	return predicate.PurchaseEntry(sql.FieldLT(FieldPurchaseURL, v))
+}
+
+// PurchaseURLLTE applies the LTE predicate on the "purchase_url" field.
+func PurchaseURLLTE(v string) predicate.PurchaseEntry {
+	return predicate.PurchaseEntry(sql.FieldLTE(FieldPurchaseURL, v))
+}
+
+// PurchaseURLContains applies the Contains predicate on the "purchase_url" field.
+func PurchaseURLContains(v string) predicate.PurchaseEntry {
+	return predicate.PurchaseEntry(sql.FieldContains(FieldPurchaseURL, v))
+}
+
+// PurchaseURLHasPrefix applies the HasPrefix predicate on the "purchase_url" field.
+func PurchaseURLHasPrefix(v string) predicate.PurchaseEntry {
+	return predicate.PurchaseEntry(sql.FieldHasPrefix(FieldPurchaseURL, v))
+}
+
+// PurchaseURLHasSuffix applies the HasSuffix predicate on the "purchase_url" field.
+func PurchaseURLHasSuffix(v string) predicate.PurchaseEntry {
+	return predicate.PurchaseEntry(sql.FieldHasSuffix(FieldPurchaseURL, v))
+}
+
+// PurchaseURLIsNil applies the IsNil predicate on the "purchase_url" field.
+func PurchaseURLIsNil() predicate.PurchaseEntry {
+	return predicate.PurchaseEntry(sql.FieldIsNull(FieldPurchaseURL))
+}
+
+// PurchaseURLNotNil applies the NotNil predicate on the "purchase_url" field.
+func PurchaseURLNotNil() predicate.PurchaseEntry {
+	return predicate.PurchaseEntry(sql.FieldNotNull(FieldPurchaseURL))
+}
+
+// PurchaseURLEqualFold applies the EqualFold predicate on the "purchase_url" field.
+func PurchaseURLEqualFold(v string) predicate.PurchaseEntry {
+	return predicate.PurchaseEntry(sql.FieldEqualFold(FieldPurchaseURL, v))
+}
+
+// PurchaseURLContainsFold applies the ContainsFold predicate on the "purchase_url" field.
+func PurchaseURLContainsFold(v string) predicate.PurchaseEntry {
+	return predicate.PurchaseEntry(sql.FieldContainsFold(FieldPurchaseURL, v))
 }
 
 // HasEntity applies the HasEdge predicate on the "entity" edge.

@@ -152,6 +152,66 @@ func (_u *PurchaseEntryUpdate) ClearNotes() *PurchaseEntryUpdate {
 	return _u
 }
 
+// SetSku sets the "sku" field.
+func (_u *PurchaseEntryUpdate) SetSku(v string) *PurchaseEntryUpdate {
+	_u.mutation.SetSku(v)
+	return _u
+}
+
+// SetNillableSku sets the "sku" field if the given value is not nil.
+func (_u *PurchaseEntryUpdate) SetNillableSku(v *string) *PurchaseEntryUpdate {
+	if v != nil {
+		_u.SetSku(*v)
+	}
+	return _u
+}
+
+// ClearSku clears the value of the "sku" field.
+func (_u *PurchaseEntryUpdate) ClearSku() *PurchaseEntryUpdate {
+	_u.mutation.ClearSku()
+	return _u
+}
+
+// SetOrderNumber sets the "order_number" field.
+func (_u *PurchaseEntryUpdate) SetOrderNumber(v string) *PurchaseEntryUpdate {
+	_u.mutation.SetOrderNumber(v)
+	return _u
+}
+
+// SetNillableOrderNumber sets the "order_number" field if the given value is not nil.
+func (_u *PurchaseEntryUpdate) SetNillableOrderNumber(v *string) *PurchaseEntryUpdate {
+	if v != nil {
+		_u.SetOrderNumber(*v)
+	}
+	return _u
+}
+
+// ClearOrderNumber clears the value of the "order_number" field.
+func (_u *PurchaseEntryUpdate) ClearOrderNumber() *PurchaseEntryUpdate {
+	_u.mutation.ClearOrderNumber()
+	return _u
+}
+
+// SetPurchaseURL sets the "purchase_url" field.
+func (_u *PurchaseEntryUpdate) SetPurchaseURL(v string) *PurchaseEntryUpdate {
+	_u.mutation.SetPurchaseURL(v)
+	return _u
+}
+
+// SetNillablePurchaseURL sets the "purchase_url" field if the given value is not nil.
+func (_u *PurchaseEntryUpdate) SetNillablePurchaseURL(v *string) *PurchaseEntryUpdate {
+	if v != nil {
+		_u.SetPurchaseURL(*v)
+	}
+	return _u
+}
+
+// ClearPurchaseURL clears the value of the "purchase_url" field.
+func (_u *PurchaseEntryUpdate) ClearPurchaseURL() *PurchaseEntryUpdate {
+	_u.mutation.ClearPurchaseURL()
+	return _u
+}
+
 // SetEntity sets the "entity" edge to the Entity entity.
 func (_u *PurchaseEntryUpdate) SetEntity(v *Entity) *PurchaseEntryUpdate {
 	return _u.SetEntityID(v.ID)
@@ -221,6 +281,21 @@ func (_u *PurchaseEntryUpdate) check() error {
 			return &ValidationError{Name: "notes", err: fmt.Errorf(`ent: validator failed for field "PurchaseEntry.notes": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.Sku(); ok {
+		if err := purchaseentry.SkuValidator(v); err != nil {
+			return &ValidationError{Name: "sku", err: fmt.Errorf(`ent: validator failed for field "PurchaseEntry.sku": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.OrderNumber(); ok {
+		if err := purchaseentry.OrderNumberValidator(v); err != nil {
+			return &ValidationError{Name: "order_number", err: fmt.Errorf(`ent: validator failed for field "PurchaseEntry.order_number": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.PurchaseURL(); ok {
+		if err := purchaseentry.PurchaseURLValidator(v); err != nil {
+			return &ValidationError{Name: "purchase_url", err: fmt.Errorf(`ent: validator failed for field "PurchaseEntry.purchase_url": %w`, err)}
+		}
+	}
 	if _u.mutation.EntityCleared() && len(_u.mutation.EntityIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "PurchaseEntry.entity"`)
 	}
@@ -271,6 +346,24 @@ func (_u *PurchaseEntryUpdate) sqlSave(ctx context.Context) (_node int, err erro
 	}
 	if _u.mutation.NotesCleared() {
 		_spec.ClearField(purchaseentry.FieldNotes, field.TypeString)
+	}
+	if value, ok := _u.mutation.Sku(); ok {
+		_spec.SetField(purchaseentry.FieldSku, field.TypeString, value)
+	}
+	if _u.mutation.SkuCleared() {
+		_spec.ClearField(purchaseentry.FieldSku, field.TypeString)
+	}
+	if value, ok := _u.mutation.OrderNumber(); ok {
+		_spec.SetField(purchaseentry.FieldOrderNumber, field.TypeString, value)
+	}
+	if _u.mutation.OrderNumberCleared() {
+		_spec.ClearField(purchaseentry.FieldOrderNumber, field.TypeString)
+	}
+	if value, ok := _u.mutation.PurchaseURL(); ok {
+		_spec.SetField(purchaseentry.FieldPurchaseURL, field.TypeString, value)
+	}
+	if _u.mutation.PurchaseURLCleared() {
+		_spec.ClearField(purchaseentry.FieldPurchaseURL, field.TypeString)
 	}
 	if _u.mutation.EntityCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -443,6 +536,66 @@ func (_u *PurchaseEntryUpdateOne) ClearNotes() *PurchaseEntryUpdateOne {
 	return _u
 }
 
+// SetSku sets the "sku" field.
+func (_u *PurchaseEntryUpdateOne) SetSku(v string) *PurchaseEntryUpdateOne {
+	_u.mutation.SetSku(v)
+	return _u
+}
+
+// SetNillableSku sets the "sku" field if the given value is not nil.
+func (_u *PurchaseEntryUpdateOne) SetNillableSku(v *string) *PurchaseEntryUpdateOne {
+	if v != nil {
+		_u.SetSku(*v)
+	}
+	return _u
+}
+
+// ClearSku clears the value of the "sku" field.
+func (_u *PurchaseEntryUpdateOne) ClearSku() *PurchaseEntryUpdateOne {
+	_u.mutation.ClearSku()
+	return _u
+}
+
+// SetOrderNumber sets the "order_number" field.
+func (_u *PurchaseEntryUpdateOne) SetOrderNumber(v string) *PurchaseEntryUpdateOne {
+	_u.mutation.SetOrderNumber(v)
+	return _u
+}
+
+// SetNillableOrderNumber sets the "order_number" field if the given value is not nil.
+func (_u *PurchaseEntryUpdateOne) SetNillableOrderNumber(v *string) *PurchaseEntryUpdateOne {
+	if v != nil {
+		_u.SetOrderNumber(*v)
+	}
+	return _u
+}
+
+// ClearOrderNumber clears the value of the "order_number" field.
+func (_u *PurchaseEntryUpdateOne) ClearOrderNumber() *PurchaseEntryUpdateOne {
+	_u.mutation.ClearOrderNumber()
+	return _u
+}
+
+// SetPurchaseURL sets the "purchase_url" field.
+func (_u *PurchaseEntryUpdateOne) SetPurchaseURL(v string) *PurchaseEntryUpdateOne {
+	_u.mutation.SetPurchaseURL(v)
+	return _u
+}
+
+// SetNillablePurchaseURL sets the "purchase_url" field if the given value is not nil.
+func (_u *PurchaseEntryUpdateOne) SetNillablePurchaseURL(v *string) *PurchaseEntryUpdateOne {
+	if v != nil {
+		_u.SetPurchaseURL(*v)
+	}
+	return _u
+}
+
+// ClearPurchaseURL clears the value of the "purchase_url" field.
+func (_u *PurchaseEntryUpdateOne) ClearPurchaseURL() *PurchaseEntryUpdateOne {
+	_u.mutation.ClearPurchaseURL()
+	return _u
+}
+
 // SetEntity sets the "entity" edge to the Entity entity.
 func (_u *PurchaseEntryUpdateOne) SetEntity(v *Entity) *PurchaseEntryUpdateOne {
 	return _u.SetEntityID(v.ID)
@@ -525,6 +678,21 @@ func (_u *PurchaseEntryUpdateOne) check() error {
 			return &ValidationError{Name: "notes", err: fmt.Errorf(`ent: validator failed for field "PurchaseEntry.notes": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.Sku(); ok {
+		if err := purchaseentry.SkuValidator(v); err != nil {
+			return &ValidationError{Name: "sku", err: fmt.Errorf(`ent: validator failed for field "PurchaseEntry.sku": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.OrderNumber(); ok {
+		if err := purchaseentry.OrderNumberValidator(v); err != nil {
+			return &ValidationError{Name: "order_number", err: fmt.Errorf(`ent: validator failed for field "PurchaseEntry.order_number": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.PurchaseURL(); ok {
+		if err := purchaseentry.PurchaseURLValidator(v); err != nil {
+			return &ValidationError{Name: "purchase_url", err: fmt.Errorf(`ent: validator failed for field "PurchaseEntry.purchase_url": %w`, err)}
+		}
+	}
 	if _u.mutation.EntityCleared() && len(_u.mutation.EntityIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "PurchaseEntry.entity"`)
 	}
@@ -592,6 +760,24 @@ func (_u *PurchaseEntryUpdateOne) sqlSave(ctx context.Context) (_node *PurchaseE
 	}
 	if _u.mutation.NotesCleared() {
 		_spec.ClearField(purchaseentry.FieldNotes, field.TypeString)
+	}
+	if value, ok := _u.mutation.Sku(); ok {
+		_spec.SetField(purchaseentry.FieldSku, field.TypeString, value)
+	}
+	if _u.mutation.SkuCleared() {
+		_spec.ClearField(purchaseentry.FieldSku, field.TypeString)
+	}
+	if value, ok := _u.mutation.OrderNumber(); ok {
+		_spec.SetField(purchaseentry.FieldOrderNumber, field.TypeString, value)
+	}
+	if _u.mutation.OrderNumberCleared() {
+		_spec.ClearField(purchaseentry.FieldOrderNumber, field.TypeString)
+	}
+	if value, ok := _u.mutation.PurchaseURL(); ok {
+		_spec.SetField(purchaseentry.FieldPurchaseURL, field.TypeString, value)
+	}
+	if _u.mutation.PurchaseURLCleared() {
+		_spec.ClearField(purchaseentry.FieldPurchaseURL, field.TypeString)
 	}
 	if _u.mutation.EntityCleared() {
 		edge := &sqlgraph.EdgeSpec{

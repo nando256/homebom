@@ -2,6 +2,7 @@ package repo
 
 import (
 	"context"
+	"net/http"
 	"testing"
 	"time"
 
@@ -10,6 +11,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/types"
+	"github.com/sysadminsmedia/homebox/backend/internal/sys/validate"
 )
 
 func TestPurchaseEntryRepository_MultiPurchaseAndWeightedAverage(t *testing.T) {
@@ -97,4 +99,97 @@ func TestPurchaseEntryRepository_MultiPurchaseAndWeightedAverage(t *testing.T) {
 	_, err = tRepos.PurchaseEntries.GetByItemID(ctx, otherGroup.ID, created.ID)
 	require.Error(t, err)
 	assert.True(t, ent.IsNotFound(err))
+}
+
+func TestPurchaseEntryRepository_SKUOrderNumberURLAndDuplicateGuard(t *testing.T) {
+	ctx := context.Background()
+
+	et, err := tRepos.EntityTypes.GetDefault(ctx, tGroup.ID, false)
+	require.NoError(t, err)
+
+	item, err := tRepos.Entities.Create(ctx, tGroup.ID, EntityCreate{
+		Name:         "ESP32-C3 SuperMini",
+		Quantity:     0,
+		EntityTypeID: et.ID,
+	})
+	require.NoError(t, err)
+
+	orderNo := "1119182726540095"
+	orderURL := "https://www.aliexpress.com/p/order/detail.html?orderId=1119182726540095"
+
+	resp, err := tRepos.PurchaseEntries.Create(ctx, tGroup.ID, item.ID, PurchaseEntryCreate{
+		Quantity:     5,
+		UnitPrice:    2.5,
+		PurchaseFrom: "AliExpress",
+		SKU:          "ESP32-C3 5PCS",
+		OrderNumber:  orderNo,
+		PurchaseURL:  orderURL,
+		Notes:        "Initial n8n import",
+	})
+	require.NoError(t, err)
+	require.Len(t, resp.Entries, 1)
+	assert.Equal(t, "ESP32-C3 5PCS", resp.Entries[0].SKU)
+	assert.Equal(t, orderNo, resp.Entries[0].OrderNumber)
+	assert.Equal(t, orderURL, resp.Entries[0].PurchaseURL)
+
+	// Duplicate orderNumber + same SKU must return 409 Conflict and not increment stock
+	_, err = tRepos.PurchaseEntries.Create(ctx, tGroup.ID, item.ID, PurchaseEntryCreate{
+		Quantity:     5,
+		UnitPrice:    2.5,
+		PurchaseFrom: "AliExpress",
+		SKU:          "ESP32-C3 5PCS",
+		OrderNumber:  orderNo,
+		PurchaseURL:  orderURL,
+	})
+	require.Error(t, err)
+	var reqErr *validate.RequestError
+	require.ErrorAs(t, err, &reqErr)
+	assert.Equal(t, http.StatusConflict, reqErr.Status)
+
+	itemAfterDup, err := tRepos.Entities.GetOneByGroup(ctx, tGroup.ID, item.ID)
+	require.NoError(t, err)
+	assert.InDelta(t, 5.0, itemAfterDup.Quantity, 1e-9)
+
+	// Same orderNumber but different SKU is allowed (e.g. multiple variations in one order)
+	resp2, err := tRepos.PurchaseEntries.Create(ctx, tGroup.ID, item.ID, PurchaseEntryCreate{
+		Quantity:     2,
+		UnitPrice:    3.0,
+		PurchaseFrom: "AliExpress",
+		SKU:          "Red, 0.2m",
+		OrderNumber:  orderNo,
+		PurchaseURL:  orderURL,
+	})
+	require.NoError(t, err)
+	assert.Equal(t, 2, resp2.PurchaseCount)
+
+	// Duplicate orderNumber without SKU also rejected when orderNumber already exists
+	_, err = tRepos.PurchaseEntries.Create(ctx, tGroup.ID, item.ID, PurchaseEntryCreate{
+		Quantity:     1,
+		UnitPrice:    3.0,
+		PurchaseFrom: "AliExpress",
+		OrderNumber:  orderNo,
+	})
+	require.Error(t, err)
+	require.ErrorAs(t, err, &reqErr)
+	assert.Equal(t, http.StatusConflict, reqErr.Status)
+
+	// Update fields
+	updated, err := tRepos.PurchaseEntries.Update(ctx, tGroup.ID, PurchaseEntryUpdate{
+		ID:           resp.Entries[0].ID,
+		Quantity:     5,
+		UnitPrice:    2.5,
+		PurchaseFrom: "AliExpress",
+		SKU:          "ESP32-C3 5PCS v2",
+		OrderNumber:  orderNo,
+		PurchaseURL:  orderURL,
+	})
+	require.NoError(t, err)
+	foundUpdated := false
+	for _, e := range updated.Entries {
+		if e.ID == resp.Entries[0].ID {
+			foundUpdated = true
+			assert.Equal(t, "ESP32-C3 5PCS v2", e.SKU)
+		}
+	}
+	assert.True(t, foundUpdated)
 }

@@ -118,6 +118,48 @@ func (_c *PurchaseEntryCreate) SetNillableNotes(v *string) *PurchaseEntryCreate 
 	return _c
 }
 
+// SetSku sets the "sku" field.
+func (_c *PurchaseEntryCreate) SetSku(v string) *PurchaseEntryCreate {
+	_c.mutation.SetSku(v)
+	return _c
+}
+
+// SetNillableSku sets the "sku" field if the given value is not nil.
+func (_c *PurchaseEntryCreate) SetNillableSku(v *string) *PurchaseEntryCreate {
+	if v != nil {
+		_c.SetSku(*v)
+	}
+	return _c
+}
+
+// SetOrderNumber sets the "order_number" field.
+func (_c *PurchaseEntryCreate) SetOrderNumber(v string) *PurchaseEntryCreate {
+	_c.mutation.SetOrderNumber(v)
+	return _c
+}
+
+// SetNillableOrderNumber sets the "order_number" field if the given value is not nil.
+func (_c *PurchaseEntryCreate) SetNillableOrderNumber(v *string) *PurchaseEntryCreate {
+	if v != nil {
+		_c.SetOrderNumber(*v)
+	}
+	return _c
+}
+
+// SetPurchaseURL sets the "purchase_url" field.
+func (_c *PurchaseEntryCreate) SetPurchaseURL(v string) *PurchaseEntryCreate {
+	_c.mutation.SetPurchaseURL(v)
+	return _c
+}
+
+// SetNillablePurchaseURL sets the "purchase_url" field if the given value is not nil.
+func (_c *PurchaseEntryCreate) SetNillablePurchaseURL(v *string) *PurchaseEntryCreate {
+	if v != nil {
+		_c.SetPurchaseURL(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *PurchaseEntryCreate) SetID(v uuid.UUID) *PurchaseEntryCreate {
 	_c.mutation.SetID(v)
@@ -222,6 +264,21 @@ func (_c *PurchaseEntryCreate) check() error {
 			return &ValidationError{Name: "notes", err: fmt.Errorf(`ent: validator failed for field "PurchaseEntry.notes": %w`, err)}
 		}
 	}
+	if v, ok := _c.mutation.Sku(); ok {
+		if err := purchaseentry.SkuValidator(v); err != nil {
+			return &ValidationError{Name: "sku", err: fmt.Errorf(`ent: validator failed for field "PurchaseEntry.sku": %w`, err)}
+		}
+	}
+	if v, ok := _c.mutation.OrderNumber(); ok {
+		if err := purchaseentry.OrderNumberValidator(v); err != nil {
+			return &ValidationError{Name: "order_number", err: fmt.Errorf(`ent: validator failed for field "PurchaseEntry.order_number": %w`, err)}
+		}
+	}
+	if v, ok := _c.mutation.PurchaseURL(); ok {
+		if err := purchaseentry.PurchaseURLValidator(v); err != nil {
+			return &ValidationError{Name: "purchase_url", err: fmt.Errorf(`ent: validator failed for field "PurchaseEntry.purchase_url": %w`, err)}
+		}
+	}
 	if len(_c.mutation.EntityIDs()) == 0 {
 		return &ValidationError{Name: "entity", err: errors.New(`ent: missing required edge "PurchaseEntry.entity"`)}
 	}
@@ -287,6 +344,18 @@ func (_c *PurchaseEntryCreate) createSpec() (*PurchaseEntry, *sqlgraph.CreateSpe
 	if value, ok := _c.mutation.Notes(); ok {
 		_spec.SetField(purchaseentry.FieldNotes, field.TypeString, value)
 		_node.Notes = value
+	}
+	if value, ok := _c.mutation.Sku(); ok {
+		_spec.SetField(purchaseentry.FieldSku, field.TypeString, value)
+		_node.Sku = value
+	}
+	if value, ok := _c.mutation.OrderNumber(); ok {
+		_spec.SetField(purchaseentry.FieldOrderNumber, field.TypeString, value)
+		_node.OrderNumber = value
+	}
+	if value, ok := _c.mutation.PurchaseURL(); ok {
+		_spec.SetField(purchaseentry.FieldPurchaseURL, field.TypeString, value)
+		_node.PurchaseURL = value
 	}
 	if nodes := _c.mutation.EntityIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{

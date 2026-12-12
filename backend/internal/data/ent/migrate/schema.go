@@ -744,6 +744,9 @@ var (
 		{Name: "purchase_date", Type: field.TypeTime, Nullable: true},
 		{Name: "purchase_from", Type: field.TypeString, Nullable: true, Size: 255},
 		{Name: "notes", Type: field.TypeString, Nullable: true, Size: 1000},
+		{Name: "sku", Type: field.TypeString, Nullable: true, Size: 255},
+		{Name: "order_number", Type: field.TypeString, Nullable: true, Size: 255},
+		{Name: "purchase_url", Type: field.TypeString, Nullable: true, Size: 2048},
 		{Name: "entity_id", Type: field.TypeUUID},
 	}
 	// PurchaseEntriesTable holds the schema information for the "purchase_entries" table.
@@ -754,7 +757,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "purchase_entries_entities_purchase_entries",
-				Columns:    []*schema.Column{PurchaseEntriesColumns[8]},
+				Columns:    []*schema.Column{PurchaseEntriesColumns[11]},
 				RefColumns: []*schema.Column{EntitiesColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -763,12 +766,17 @@ var (
 			{
 				Name:    "purchaseentry_entity_id",
 				Unique:  false,
-				Columns: []*schema.Column{PurchaseEntriesColumns[8]},
+				Columns: []*schema.Column{PurchaseEntriesColumns[11]},
 			},
 			{
 				Name:    "purchaseentry_purchase_date",
 				Unique:  false,
 				Columns: []*schema.Column{PurchaseEntriesColumns[5]},
+			},
+			{
+				Name:    "purchaseentry_entity_id_order_number",
+				Unique:  false,
+				Columns: []*schema.Column{PurchaseEntriesColumns[11], PurchaseEntriesColumns[9]},
 			},
 		},
 	}

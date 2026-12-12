@@ -1964,6 +1964,9 @@ export interface PurchaseEntryCreate {
   purchaseDate?: string;
   purchaseFrom?: string;
   notes?: string;
+  sku?: string;
+  orderNumber?: string;
+  purchaseUrl?: string;
   addToStock?: boolean;
   seedExisting?: boolean;
 }
@@ -1974,6 +1977,9 @@ export interface PurchaseEntryUpdate {
   purchaseDate?: string;
   purchaseFrom?: string;
   notes?: string;
+  sku?: string;
+  orderNumber?: string;
+  purchaseUrl?: string;
   adjustStock?: boolean;
 }
 
@@ -1986,6 +1992,9 @@ export interface PurchaseEntryOut {
   purchaseDate?: Date | string;
   purchaseFrom: string;
   notes: string;
+  sku: string;
+  orderNumber: string;
+  purchaseUrl: string;
   createdAt: Date | string;
   updatedAt: Date | string;
 }

@@ -1626,22 +1626,32 @@
         "title": "Purchase History",
         "add": "Add Purchase",
         "modal_title": "Record Purchase",
+        "modal_edit_title": "Edit Purchase",
         "summary": "{count} purchases · {total} units · Avg {avg}",
+        "order_detail_link": "Order Details",
+        "check_order_page": "Check Order Page",
         "empty": "No purchase history entries yet. Record additional purchases here to track multiple vendors/dates and auto-calculate weighted average unit price.",
         "fields": {
             "date": "Purchase Date",
             "vendor": "Purchased From",
+            "sku": "SKU",
+            "order_number": "Order Number",
+            "purchase_url": "Order / Product URL",
             "quantity": "Quantity",
             "unit_price": "Unit Price",
             "total": "Total",
             "notes": "Notes",
             "add_to_stock": "Add quantity to current stock",
+            "adjust_stock": "Adjust stock for quantity changes",
             "seed_existing": "Also record existing item purchase info as initial entry"
         },
         "confirm_delete": "Delete this purchase entry and subtract its quantity from current stock?",
         "toast": {
             "created": "Purchase recorded and item summary updated",
             "create_failed": "Failed to record purchase",
+            "updated": "Purchase updated and item summary updated",
+            "update_failed": "Failed to update purchase",
+            "duplicate_order": "A purchase entry with this order number already exists",
             "deleted": "Purchase entry deleted",
             "delete_failed": "Failed to delete purchase entry"
         }

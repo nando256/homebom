@@ -950,6 +950,18 @@ func init() {
 	purchaseentryDescNotes := purchaseentryFields[5].Descriptor()
 	// purchaseentry.NotesValidator is a validator for the "notes" field. It is called by the builders before save.
 	purchaseentry.NotesValidator = purchaseentryDescNotes.Validators[0].(func(string) error)
+	// purchaseentryDescSku is the schema descriptor for sku field.
+	purchaseentryDescSku := purchaseentryFields[6].Descriptor()
+	// purchaseentry.SkuValidator is a validator for the "sku" field. It is called by the builders before save.
+	purchaseentry.SkuValidator = purchaseentryDescSku.Validators[0].(func(string) error)
+	// purchaseentryDescOrderNumber is the schema descriptor for order_number field.
+	purchaseentryDescOrderNumber := purchaseentryFields[7].Descriptor()
+	// purchaseentry.OrderNumberValidator is a validator for the "order_number" field. It is called by the builders before save.
+	purchaseentry.OrderNumberValidator = purchaseentryDescOrderNumber.Validators[0].(func(string) error)
+	// purchaseentryDescPurchaseURL is the schema descriptor for purchase_url field.
+	purchaseentryDescPurchaseURL := purchaseentryFields[8].Descriptor()
+	// purchaseentry.PurchaseURLValidator is a validator for the "purchase_url" field. It is called by the builders before save.
+	purchaseentry.PurchaseURLValidator = purchaseentryDescPurchaseURL.Validators[0].(func(string) error)
 	// purchaseentryDescID is the schema descriptor for id field.
 	purchaseentryDescID := purchaseentryMixinFields0[0].Descriptor()
 	// purchaseentry.DefaultID holds the default value on creation for the id field.

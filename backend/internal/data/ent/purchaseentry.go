@@ -35,6 +35,12 @@ type PurchaseEntry struct {
 	PurchaseFrom string `json:"purchase_from,omitempty"`
 	// Notes holds the value of the "notes" field.
 	Notes string `json:"notes,omitempty"`
+	// Sku holds the value of the "sku" field.
+	Sku string `json:"sku,omitempty"`
+	// OrderNumber holds the value of the "order_number" field.
+	OrderNumber string `json:"order_number,omitempty"`
+	// PurchaseURL holds the value of the "purchase_url" field.
+	PurchaseURL string `json:"purchase_url,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the PurchaseEntryQuery when eager-loading is set.
 	Edges        PurchaseEntryEdges `json:"edges"`
@@ -68,7 +74,7 @@ func (*PurchaseEntry) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case purchaseentry.FieldQuantity, purchaseentry.FieldUnitPrice:
 			values[i] = new(sql.NullFloat64)
-		case purchaseentry.FieldPurchaseFrom, purchaseentry.FieldNotes:
+		case purchaseentry.FieldPurchaseFrom, purchaseentry.FieldNotes, purchaseentry.FieldSku, purchaseentry.FieldOrderNumber, purchaseentry.FieldPurchaseURL:
 			values[i] = new(sql.NullString)
 		case purchaseentry.FieldCreatedAt, purchaseentry.FieldUpdatedAt, purchaseentry.FieldPurchaseDate:
 			values[i] = new(sql.NullTime)
@@ -144,6 +150,24 @@ func (_m *PurchaseEntry) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Notes = value.String
 			}
+		case purchaseentry.FieldSku:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field sku", values[i])
+			} else if value.Valid {
+				_m.Sku = value.String
+			}
+		case purchaseentry.FieldOrderNumber:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field order_number", values[i])
+			} else if value.Valid {
+				_m.OrderNumber = value.String
+			}
+		case purchaseentry.FieldPurchaseURL:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field purchase_url", values[i])
+			} else if value.Valid {
+				_m.PurchaseURL = value.String
+			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -210,6 +234,15 @@ func (_m *PurchaseEntry) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("notes=")
 	builder.WriteString(_m.Notes)
+	builder.WriteString(", ")
+	builder.WriteString("sku=")
+	builder.WriteString(_m.Sku)
+	builder.WriteString(", ")
+	builder.WriteString("order_number=")
+	builder.WriteString(_m.OrderNumber)
+	builder.WriteString(", ")
+	builder.WriteString("purchase_url=")
+	builder.WriteString(_m.PurchaseURL)
 	builder.WriteByte(')')
 	return builder.String()
 }

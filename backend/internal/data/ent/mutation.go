@@ -18807,6 +18807,9 @@ type PurchaseEntryMutation struct {
 	purchase_date *time.Time
 	purchase_from *string
 	notes         *string
+	sku           *string
+	order_number  *string
+	purchase_url  *string
 	clearedFields map[string]struct{}
 	entity        *uuid.UUID
 	clearedentity bool
@@ -19286,6 +19289,153 @@ func (m *PurchaseEntryMutation) ResetNotes() {
 	delete(m.clearedFields, purchaseentry.FieldNotes)
 }
 
+// SetSku sets the "sku" field.
+func (m *PurchaseEntryMutation) SetSku(s string) {
+	m.sku = &s
+}
+
+// Sku returns the value of the "sku" field in the mutation.
+func (m *PurchaseEntryMutation) Sku() (r string, exists bool) {
+	v := m.sku
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSku returns the old "sku" field's value of the PurchaseEntry entity.
+// If the PurchaseEntry object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PurchaseEntryMutation) OldSku(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSku is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSku requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSku: %w", err)
+	}
+	return oldValue.Sku, nil
+}
+
+// ClearSku clears the value of the "sku" field.
+func (m *PurchaseEntryMutation) ClearSku() {
+	m.sku = nil
+	m.clearedFields[purchaseentry.FieldSku] = struct{}{}
+}
+
+// SkuCleared returns if the "sku" field was cleared in this mutation.
+func (m *PurchaseEntryMutation) SkuCleared() bool {
+	_, ok := m.clearedFields[purchaseentry.FieldSku]
+	return ok
+}
+
+// ResetSku resets all changes to the "sku" field.
+func (m *PurchaseEntryMutation) ResetSku() {
+	m.sku = nil
+	delete(m.clearedFields, purchaseentry.FieldSku)
+}
+
+// SetOrderNumber sets the "order_number" field.
+func (m *PurchaseEntryMutation) SetOrderNumber(s string) {
+	m.order_number = &s
+}
+
+// OrderNumber returns the value of the "order_number" field in the mutation.
+func (m *PurchaseEntryMutation) OrderNumber() (r string, exists bool) {
+	v := m.order_number
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOrderNumber returns the old "order_number" field's value of the PurchaseEntry entity.
+// If the PurchaseEntry object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PurchaseEntryMutation) OldOrderNumber(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOrderNumber is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOrderNumber requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOrderNumber: %w", err)
+	}
+	return oldValue.OrderNumber, nil
+}
+
+// ClearOrderNumber clears the value of the "order_number" field.
+func (m *PurchaseEntryMutation) ClearOrderNumber() {
+	m.order_number = nil
+	m.clearedFields[purchaseentry.FieldOrderNumber] = struct{}{}
+}
+
+// OrderNumberCleared returns if the "order_number" field was cleared in this mutation.
+func (m *PurchaseEntryMutation) OrderNumberCleared() bool {
+	_, ok := m.clearedFields[purchaseentry.FieldOrderNumber]
+	return ok
+}
+
+// ResetOrderNumber resets all changes to the "order_number" field.
+func (m *PurchaseEntryMutation) ResetOrderNumber() {
+	m.order_number = nil
+	delete(m.clearedFields, purchaseentry.FieldOrderNumber)
+}
+
+// SetPurchaseURL sets the "purchase_url" field.
+func (m *PurchaseEntryMutation) SetPurchaseURL(s string) {
+	m.purchase_url = &s
+}
+
+// PurchaseURL returns the value of the "purchase_url" field in the mutation.
+func (m *PurchaseEntryMutation) PurchaseURL() (r string, exists bool) {
+	v := m.purchase_url
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPurchaseURL returns the old "purchase_url" field's value of the PurchaseEntry entity.
+// If the PurchaseEntry object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PurchaseEntryMutation) OldPurchaseURL(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPurchaseURL is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPurchaseURL requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPurchaseURL: %w", err)
+	}
+	return oldValue.PurchaseURL, nil
+}
+
+// ClearPurchaseURL clears the value of the "purchase_url" field.
+func (m *PurchaseEntryMutation) ClearPurchaseURL() {
+	m.purchase_url = nil
+	m.clearedFields[purchaseentry.FieldPurchaseURL] = struct{}{}
+}
+
+// PurchaseURLCleared returns if the "purchase_url" field was cleared in this mutation.
+func (m *PurchaseEntryMutation) PurchaseURLCleared() bool {
+	_, ok := m.clearedFields[purchaseentry.FieldPurchaseURL]
+	return ok
+}
+
+// ResetPurchaseURL resets all changes to the "purchase_url" field.
+func (m *PurchaseEntryMutation) ResetPurchaseURL() {
+	m.purchase_url = nil
+	delete(m.clearedFields, purchaseentry.FieldPurchaseURL)
+}
+
 // ClearEntity clears the "entity" edge to the Entity entity.
 func (m *PurchaseEntryMutation) ClearEntity() {
 	m.clearedentity = true
@@ -19347,7 +19497,7 @@ func (m *PurchaseEntryMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *PurchaseEntryMutation) Fields() []string {
-	fields := make([]string, 0, 8)
+	fields := make([]string, 0, 11)
 	if m.created_at != nil {
 		fields = append(fields, purchaseentry.FieldCreatedAt)
 	}
@@ -19371,6 +19521,15 @@ func (m *PurchaseEntryMutation) Fields() []string {
 	}
 	if m.notes != nil {
 		fields = append(fields, purchaseentry.FieldNotes)
+	}
+	if m.sku != nil {
+		fields = append(fields, purchaseentry.FieldSku)
+	}
+	if m.order_number != nil {
+		fields = append(fields, purchaseentry.FieldOrderNumber)
+	}
+	if m.purchase_url != nil {
+		fields = append(fields, purchaseentry.FieldPurchaseURL)
 	}
 	return fields
 }
@@ -19396,6 +19555,12 @@ func (m *PurchaseEntryMutation) Field(name string) (ent.Value, bool) {
 		return m.PurchaseFrom()
 	case purchaseentry.FieldNotes:
 		return m.Notes()
+	case purchaseentry.FieldSku:
+		return m.Sku()
+	case purchaseentry.FieldOrderNumber:
+		return m.OrderNumber()
+	case purchaseentry.FieldPurchaseURL:
+		return m.PurchaseURL()
 	}
 	return nil, false
 }
@@ -19421,6 +19586,12 @@ func (m *PurchaseEntryMutation) OldField(ctx context.Context, name string) (ent.
 		return m.OldPurchaseFrom(ctx)
 	case purchaseentry.FieldNotes:
 		return m.OldNotes(ctx)
+	case purchaseentry.FieldSku:
+		return m.OldSku(ctx)
+	case purchaseentry.FieldOrderNumber:
+		return m.OldOrderNumber(ctx)
+	case purchaseentry.FieldPurchaseURL:
+		return m.OldPurchaseURL(ctx)
 	}
 	return nil, fmt.Errorf("unknown PurchaseEntry field %s", name)
 }
@@ -19485,6 +19656,27 @@ func (m *PurchaseEntryMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetNotes(v)
+		return nil
+	case purchaseentry.FieldSku:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSku(v)
+		return nil
+	case purchaseentry.FieldOrderNumber:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOrderNumber(v)
+		return nil
+	case purchaseentry.FieldPurchaseURL:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPurchaseURL(v)
 		return nil
 	}
 	return fmt.Errorf("unknown PurchaseEntry field %s", name)
@@ -19552,6 +19744,15 @@ func (m *PurchaseEntryMutation) ClearedFields() []string {
 	if m.FieldCleared(purchaseentry.FieldNotes) {
 		fields = append(fields, purchaseentry.FieldNotes)
 	}
+	if m.FieldCleared(purchaseentry.FieldSku) {
+		fields = append(fields, purchaseentry.FieldSku)
+	}
+	if m.FieldCleared(purchaseentry.FieldOrderNumber) {
+		fields = append(fields, purchaseentry.FieldOrderNumber)
+	}
+	if m.FieldCleared(purchaseentry.FieldPurchaseURL) {
+		fields = append(fields, purchaseentry.FieldPurchaseURL)
+	}
 	return fields
 }
 
@@ -19574,6 +19775,15 @@ func (m *PurchaseEntryMutation) ClearField(name string) error {
 		return nil
 	case purchaseentry.FieldNotes:
 		m.ClearNotes()
+		return nil
+	case purchaseentry.FieldSku:
+		m.ClearSku()
+		return nil
+	case purchaseentry.FieldOrderNumber:
+		m.ClearOrderNumber()
+		return nil
+	case purchaseentry.FieldPurchaseURL:
+		m.ClearPurchaseURL()
 		return nil
 	}
 	return fmt.Errorf("unknown PurchaseEntry nullable field %s", name)
@@ -19606,6 +19816,15 @@ func (m *PurchaseEntryMutation) ResetField(name string) error {
 		return nil
 	case purchaseentry.FieldNotes:
 		m.ResetNotes()
+		return nil
+	case purchaseentry.FieldSku:
+		m.ResetSku()
+		return nil
+	case purchaseentry.FieldOrderNumber:
+		m.ResetOrderNumber()
+		return nil
+	case purchaseentry.FieldPurchaseURL:
+		m.ResetPurchaseURL()
 		return nil
 	}
 	return fmt.Errorf("unknown PurchaseEntry field %s", name)

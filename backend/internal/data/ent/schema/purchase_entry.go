@@ -24,6 +24,7 @@ func (PurchaseEntry) Indexes() []ent.Index {
 	return []ent.Index{
 		index.Fields("entity_id"),
 		index.Fields("purchase_date"),
+		index.Fields("entity_id", "order_number"),
 	}
 }
 
@@ -42,6 +43,15 @@ func (PurchaseEntry) Fields() []ent.Field {
 			Optional(),
 		field.String("notes").
 			MaxLen(1000).
+			Optional(),
+		field.String("sku").
+			MaxLen(255).
+			Optional(),
+		field.String("order_number").
+			MaxLen(255).
+			Optional(),
+		field.String("purchase_url").
+			MaxLen(2048).
 			Optional(),
 	}
 }

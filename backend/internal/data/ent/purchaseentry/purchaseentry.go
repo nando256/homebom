@@ -31,6 +31,12 @@ const (
 	FieldPurchaseFrom = "purchase_from"
 	// FieldNotes holds the string denoting the notes field in the database.
 	FieldNotes = "notes"
+	// FieldSku holds the string denoting the sku field in the database.
+	FieldSku = "sku"
+	// FieldOrderNumber holds the string denoting the order_number field in the database.
+	FieldOrderNumber = "order_number"
+	// FieldPurchaseURL holds the string denoting the purchase_url field in the database.
+	FieldPurchaseURL = "purchase_url"
 	// EdgeEntity holds the string denoting the entity edge name in mutations.
 	EdgeEntity = "entity"
 	// Table holds the table name of the purchaseentry in the database.
@@ -55,6 +61,9 @@ var Columns = []string{
 	FieldPurchaseDate,
 	FieldPurchaseFrom,
 	FieldNotes,
+	FieldSku,
+	FieldOrderNumber,
+	FieldPurchaseURL,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -82,6 +91,12 @@ var (
 	PurchaseFromValidator func(string) error
 	// NotesValidator is a validator for the "notes" field. It is called by the builders before save.
 	NotesValidator func(string) error
+	// SkuValidator is a validator for the "sku" field. It is called by the builders before save.
+	SkuValidator func(string) error
+	// OrderNumberValidator is a validator for the "order_number" field. It is called by the builders before save.
+	OrderNumberValidator func(string) error
+	// PurchaseURLValidator is a validator for the "purchase_url" field. It is called by the builders before save.
+	PurchaseURLValidator func(string) error
 	// DefaultID holds the default value on creation for the "id" field.
 	DefaultID func() uuid.UUID
 )
@@ -132,6 +147,21 @@ func ByPurchaseFrom(opts ...sql.OrderTermOption) OrderOption {
 // ByNotes orders the results by the notes field.
 func ByNotes(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldNotes, opts...).ToFunc()
+}
+
+// BySku orders the results by the sku field.
+func BySku(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSku, opts...).ToFunc()
+}
+
+// ByOrderNumber orders the results by the order_number field.
+func ByOrderNumber(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldOrderNumber, opts...).ToFunc()
+}
+
+// ByPurchaseURL orders the results by the purchase_url field.
+func ByPurchaseURL(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPurchaseURL, opts...).ToFunc()
 }
 
 // ByEntityField orders the results by entity field.
