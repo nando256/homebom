@@ -2,30 +2,38 @@
   <img src="/docs/src/assets/lilbox.svg" height="200"/>
 </div>
 
-<h1 align="center" style="margin-top: -10px;"> HomeBox </h1>
-<p align="center" style="width: 100%;">
-   <a href="https://homebox.software/en/">Docs</a>
-   |
-   <a href="https://demo.homebox.software">Demo</a>
-   |
-   <a href="https://discord.gg/aY4DCkpNA9">Discord</a>
-</p>
-<p align="center" style="width: 100%;">
-    <img src="https://img.shields.io/github/check-runs/sysadminsmedia/homebox/main" alt="Github Checks"/>
-    <img src="https://img.shields.io/github/license/sysadminsmedia/homebox"/>
-    <img src="https://img.shields.io/github/v/release/sysadminsmedia/homebox?sort=semver&display_name=release"/>
-    <img src="https://img.shields.io/weblate/progress/homebox?server=https%3A%2F%2Ftranslate.sysadminsmedia.com"/>
-</p>
-<p align="center" style="width: 100%;">
-    <img src="https://img.shields.io/reddit/subreddit-subscribers/homebox"/>
-    <img src="https://img.shields.io/mastodon/follow/110749314839831923?domain=infosec.exchange"/>
-    <img src="https://img.shields.io/lemmy/homebox%40lemmy.world?label=lemmy"/>
-</p>
-<p align="center" style="width: 100%;">
-  <a href="https://www.pikapods.com/pods?run=homebox"><img src="https://www.pikapods.com/static/run-button.svg"/></a>
-</p>
+<h1 align="center" style="margin-top: -10px;"> HomeBOM (HomeBox + BOM &amp; Build Management) </h1>
 
-## What is HomeBox
+> **HomeBOM** is an enhanced fork of [HomeBox](https://github.com/sysadminsmedia/homebox) (`homebom` branch) tailored for electronics hobbyists, robotics makers, and hardware prototyping. It adds **Bill of Materials (BOM) / Build management** and **multi-purchase lot tracking** while preserving HomeBox's lightweight Go + SQLite single-container architecture.
+
+### HomeBOM Extensions
+- **🔧 Builds &amp; BOM Management (`/builds`)**:
+  - Create builds (`Draft` / `Built` / `Disassembled`) and link existing inventory parts with required quantities and notes—without splitting item records.
+  - Automatic calculation of **Total Cost**, **Shortages**, and **Buildable Count**.
+  - Tracks **Total Stock**, **In Use** (consumed in builds), and **Available** quantities side-by-side, with confirmation prompts when exceeding available stock.
+  - One-click **Consume Stock &amp; Build** and **Release Stock** (with atomic transactions and restore-on-delete option).
+- **🔁 Reverse Lookup ("Used in Builds")**:
+  - Item detail pages show all builds using that part, total quantity used, and stock breakdown.
+- **📊 Stock Value &amp; Built Value Dashboard**:
+  - Home quick statistics split asset value into **Stock Value** (unused inventory) and **Built Value** (parts consumed in active builds), summed as **Total Value**.
+- **🛒 Multi-Purchase History &amp; Order Links**:
+  - Record multiple purchases per item (`quantity`, `unitPrice`, `purchaseDate`, `purchaseFrom`, `sku`, `orderNumber`, `purchaseUrl`, `notes`) with automatic stock addition and weighted-average unit price calculation.
+  - Clickable order number links (with AliExpress / Amazon order history fallback) and duplicate `orderNumber` (`409 Conflict`) guard for `n8n` automation.
+
+### Running HomeBOM (`homebom` branch)
+
+```bash
+git clone -b homebom https://github.com/nando256/homebox.git HomeBOM
+cd HomeBOM
+docker compose build
+docker compose up -d
+```
+
+> For production use, mount a persistent volume (e.g. `./data:/data`), set a random `HBOX_AUTH_API_KEY_PEPPER`, and set `HBOX_OPTIONS_ALLOW_REGISTRATION=true` for initial account creation.
+
+---
+
+## What is HomeBox (Upstream)
 
 HomeBox is the inventory and organization system built for the Home User! With a focus on simplicity and ease of use, Homebox is the perfect solution for your home inventory, organization, and management needs. While developing this project, We've tried to keep the following principles in mind:
 
