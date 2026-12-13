@@ -84,26 +84,6 @@ docker run -d \
 # ghcr.io/sysadminsmedia/homebox:latest-hardened
 ```
 
-<!-- CONTRIBUTING -->
-
-## Contributing
-
-Contributions are what make the open source community such an amazing place to learn, inspire, and create. Any contributions you make are **greatly appreciated**.
-
-To get started with code based contributions, please see our [contributing guide](https://homebox.software/en/contribute/).
-
-If you are not a coder and can't help translate, you can still contribute financially. Financial contributions help us maintain the project and keep demos running.
-
-## Help us Translate
-We want to make sure that Homebox is available in as many languages as possible. If you are interested in helping us translate Homebox, please help us via our [Weblate instance](https://translate.sysadminsmedia.com/projects/homebox/).
-
-[![Translation status](https://translate.sysadminsmedia.com/widget/homebox/multi-auto.svg)](https://translate.sysadminsmedia.com/engage/homebox/)
-
 ## Credits
-- Original project by [@hay-kot](https://github.com/hay-kot)
-- Logo by [@lakotelman](https://github.com/lakotelman)
-
-### Contributors
-<a href="https://github.com/sysadminsmedia/homebox/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=sysadminsmedia/homebox" />
-</a>
+- HomeBOM by [@nando256](https://github.com/nando256)
+- Based on [HomeBox](https://github.com/sysadminsmedia/homebox) (original project by [@hay-kot](https://github.com/hay-kot))
