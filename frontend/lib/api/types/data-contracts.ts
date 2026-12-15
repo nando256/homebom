@@ -1031,13 +1031,19 @@ export interface EntitySummary {
   location?: EntitySummary | null;
   name: string;
   /** Edges */
+  orderNumber?: string;
   parent?: EntitySummary | null;
+  purchaseDate?: Date | string;
+  purchaseFrom?: string;
   purchasePrice: number;
+  purchaseUrl?: string;
   quantity: number;
   /** Sale details */
   soldDate: Date | string;
   tags: TagSummary[];
   thumbnailId?: string | null;
+  totalSpent?: number;
+  unitPrice?: number;
   updatedAt: Date | string;
 }
 

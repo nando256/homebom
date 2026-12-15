@@ -539,6 +539,11 @@
                   <SelectItem value="updatedAt"> {{ $t("items.updated_at") }} </SelectItem>
                   <SelectItem value="assetId"> {{ $t("items.asset_id") }} </SelectItem>
                   <SelectItem value="purchasePrice"> {{ $t("items.purchase_price") }} </SelectItem>
+                  <SelectItem value="purchaseDate"> {{ $t("purchases.fields.date") }} </SelectItem>
+                  <SelectItem value="purchaseFrom"> {{ $t("purchases.fields.vendor") }} </SelectItem>
+                  <SelectItem value="orderNumber"> {{ $t("purchases.fields.order_number") }} </SelectItem>
+                  <SelectItem value="unitPrice"> {{ $t("purchases.fields.unit_price") }} </SelectItem>
+                  <SelectItem value="totalSpent"> {{ $t("purchases.fields.total") }} </SelectItem>
                   <SelectItem value="location"> {{ $t("items.location") }} </SelectItem>
                   <SelectItem value="quantity"> {{ $t("items.quantity") }} </SelectItem>
                   <SelectItem value="insured"> {{ $t("items.insured") }} </SelectItem>

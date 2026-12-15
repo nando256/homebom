@@ -193,3 +193,102 @@ func TestPurchaseEntryRepository_SKUOrderNumberURLAndDuplicateGuard(t *testing.T
 	}
 	assert.True(t, foundUpdated)
 }
+
+func TestEntityRepository_OrderByPurchaseDateAndOrderNumber(t *testing.T) {
+	ctx := context.Background()
+
+	grp, err := tRepos.Groups.GroupCreate(ctx, "sort-test-group", uuid.Nil)
+	require.NoError(t, err)
+
+	et, err := tRepos.EntityTypes.GetDefault(ctx, grp.ID, false)
+	require.NoError(t, err)
+
+	createItem := func(name string, pDate *time.Time, orderNo string) EntityOut {
+		e, err := tRepos.Entities.Create(ctx, grp.ID, EntityCreate{
+			Name:         name,
+			Quantity:     1,
+			EntityTypeID: et.ID,
+		})
+		require.NoError(t, err)
+
+		if pDate != nil {
+			e, err = tRepos.Entities.UpdateByGroup(ctx, grp.ID, EntityUpdate{
+				ID:           e.ID,
+				Name:         name,
+				Quantity:     1,
+				PurchaseDate: types.DateFromTime(*pDate),
+				EntityTypeID: et.ID,
+			})
+			require.NoError(t, err)
+		}
+
+		if orderNo != "" {
+			_, err = tRepos.PurchaseEntries.Create(ctx, grp.ID, e.ID, PurchaseEntryCreate{
+				Quantity:    1,
+				UnitPrice:   10,
+				OrderNumber: orderNo,
+			})
+			require.NoError(t, err)
+		}
+		return e
+	}
+
+	dOld := time.Date(2026, 1, 10, 0, 0, 0, 0, time.UTC)
+	dNew := time.Date(2026, 11, 20, 0, 0, 0, 0, time.UTC)
+
+	createItem("Item-Old", &dOld, "ORD-200")
+	createItem("Item-New", &dNew, "ORD-100")
+	createItem("Item-NoMeta", nil, "")
+
+	// purchaseDate DESC -> Item-New, Item-Old, Item-NoMeta (NULLS LAST)
+	resDesc, err := tRepos.Entities.QueryByGroup(ctx, grp.ID, EntityQuery{
+		OrderBy:        "purchaseDate",
+		OrderDirection: "desc",
+		Page:           1,
+		PageSize:       10,
+	})
+	require.NoError(t, err)
+	require.Len(t, resDesc.Items, 3)
+	assert.Equal(t, "Item-New", resDesc.Items[0].Name)
+	assert.Equal(t, "Item-Old", resDesc.Items[1].Name)
+	assert.Equal(t, "Item-NoMeta", resDesc.Items[2].Name)
+
+	// purchaseDate ASC -> Item-Old, Item-New, Item-NoMeta (NULLS LAST)
+	resAsc, err := tRepos.Entities.QueryByGroup(ctx, grp.ID, EntityQuery{
+		OrderBy:        "purchaseDate",
+		OrderDirection: "asc",
+		Page:           1,
+		PageSize:       10,
+	})
+	require.NoError(t, err)
+	require.Len(t, resAsc.Items, 3)
+	assert.Equal(t, "Item-Old", resAsc.Items[0].Name)
+	assert.Equal(t, "Item-New", resAsc.Items[1].Name)
+	assert.Equal(t, "Item-NoMeta", resAsc.Items[2].Name)
+
+	// orderNumber ASC -> ORD-100 (Item-New), ORD-200 (Item-Old), Item-NoMeta (NULLS LAST)
+	resOrderAsc, err := tRepos.Entities.QueryByGroup(ctx, grp.ID, EntityQuery{
+		OrderBy:        "orderNumber",
+		OrderDirection: "asc",
+		Page:           1,
+		PageSize:       10,
+	})
+	require.NoError(t, err)
+	require.Len(t, resOrderAsc.Items, 3)
+	assert.Equal(t, "Item-New", resOrderAsc.Items[0].Name)
+	assert.Equal(t, "Item-Old", resOrderAsc.Items[1].Name)
+	assert.Equal(t, "Item-NoMeta", resOrderAsc.Items[2].Name)
+
+	// orderNumber DESC -> ORD-200 (Item-Old), ORD-100 (Item-New), Item-NoMeta (NULLS LAST)
+	resOrderDesc, err := tRepos.Entities.QueryByGroup(ctx, grp.ID, EntityQuery{
+		OrderBy:        "orderNumber",
+		OrderDirection: "desc",
+		Page:           1,
+		PageSize:       10,
+	})
+	require.NoError(t, err)
+	require.Len(t, resOrderDesc.Items, 3)
+	assert.Equal(t, "Item-Old", resOrderDesc.Items[0].Name)
+	assert.Equal(t, "Item-New", resOrderDesc.Items[1].Name)
+	assert.Equal(t, "Item-NoMeta", resOrderDesc.Items[2].Name)
+}

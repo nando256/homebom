@@ -21,6 +21,7 @@ import (
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/group"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/maintenanceentry"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/predicate"
+	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/purchaseentry"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/tag"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/search"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/types"
@@ -174,7 +175,13 @@ type (
 		CreatedAt   time.Time `json:"createdAt"`
 		UpdatedAt   time.Time `json:"updatedAt"`
 
-		PurchasePrice float64 `json:"purchasePrice"`
+		PurchasePrice float64    `json:"purchasePrice"`
+		PurchaseDate  types.Date `json:"purchaseDate"`
+		PurchaseFrom  string     `json:"purchaseFrom"`
+		OrderNumber   string     `json:"orderNumber,omitempty"`
+		PurchaseUrl   string     `json:"purchaseUrl,omitempty"`
+		UnitPrice     float64    `json:"unitPrice,omitempty"`
+		TotalSpent    float64    `json:"totalSpent,omitempty"`
 
 		// Edges
 		Parent *EntitySummary `json:"parent,omitempty" extensions:"x-nullable,x-omitempty"`
@@ -296,6 +303,8 @@ func mapEntitySummary(e *ent.Entity) EntitySummary {
 		UpdatedAt:     e.UpdatedAt,
 		Archived:      e.Archived,
 		PurchasePrice: e.PurchasePrice,
+		PurchaseDate:  types.DateFromDBTime(e.PurchaseDate),
+		PurchaseFrom:  e.PurchaseFrom,
 
 		// Edges
 		Parent:     parent,
@@ -825,6 +834,102 @@ func orderByLocation(gid uuid.UUID, desc bool) entity.OrderOption {
 	}
 }
 
+// orderByNullableField orders entities by a nullable column, placing NULLs last
+// in both directions and tie-breaking by lowercase entity name.
+func orderByNullableField(field string, desc bool) entity.OrderOption {
+	return func(s *sql.Selector) {
+		s.OrderExprFunc(func(b *sql.Builder) {
+			b.Ident(s.C(field))
+			if desc {
+				b.WriteString(" DESC")
+			}
+			b.WriteString(" NULLS LAST")
+		})
+		s.OrderExprFunc(func(b *sql.Builder) {
+			b.Ident(sql.Lower(s.C(entity.FieldName)))
+		})
+	}
+}
+
+// orderByOrderNumber orders entities by their purchase_entries.order_number,
+// placing entities without an order number last in both directions and
+// tie-breaking by lowercase entity name.
+func orderByOrderNumber(desc bool) entity.OrderOption {
+	return func(s *sql.Selector) {
+		const (
+			latestOrderCTE = "entity_order_numbers"
+			colOrderNumber = "sort_order_number"
+		)
+
+		d := sql.Dialect(s.Dialect())
+		pe := d.Table(purchaseentry.Table)
+		agg := d.Select(
+			pe.C(purchaseentry.FieldEntityID),
+			sql.Max(pe.C(purchaseentry.FieldOrderNumber)),
+		).
+			From(pe).
+			Where(sql.And(
+				sql.NotNull(pe.C(purchaseentry.FieldOrderNumber)),
+				sql.NEQ(pe.C(purchaseentry.FieldOrderNumber), ""),
+			)).
+			GroupBy(pe.C(purchaseentry.FieldEntityID))
+
+		ctes := sql.With(latestOrderCTE, purchaseentry.FieldEntityID, colOrderNumber).As(agg)
+		ctes.SetDialect(s.Dialect())
+		s.Prefix(ctes)
+
+		orderTable := d.Table(latestOrderCTE)
+		s.LeftJoin(orderTable).On(orderTable.C(purchaseentry.FieldEntityID), s.C(entity.FieldID))
+
+		s.OrderExprFunc(func(b *sql.Builder) {
+			b.Ident(orderTable.C(colOrderNumber))
+			if desc {
+				b.WriteString(" DESC")
+			}
+			b.WriteString(" NULLS LAST")
+		})
+		s.OrderExprFunc(func(b *sql.Builder) {
+			b.Ident(sql.Lower(s.C(entity.FieldName)))
+		})
+	}
+}
+
+// orderByPurchaseFrom orders entities by lowercase purchase_from, placing empty
+// values last in both directions and tie-breaking by lowercase entity name.
+func orderByPurchaseFrom(desc bool) entity.OrderOption {
+	return func(s *sql.Selector) {
+		s.OrderExprFunc(func(b *sql.Builder) {
+			b.WriteString("NULLIF(LOWER(")
+			b.Ident(s.C(entity.FieldPurchaseFrom))
+			b.WriteString("), '')")
+			if desc {
+				b.WriteString(" DESC")
+			}
+			b.WriteString(" NULLS LAST")
+		})
+		s.OrderExprFunc(func(b *sql.Builder) {
+			b.Ident(sql.Lower(s.C(entity.FieldName)))
+		})
+	}
+}
+
+// orderByPurchaseMetric orders entities by a purchase_entries subquery with an
+// entity-column fallback, tie-breaking by lowercase entity name.
+func orderByPurchaseMetric(subquerySQL string, desc bool) entity.OrderOption {
+	return func(s *sql.Selector) {
+		s.OrderExprFunc(func(b *sql.Builder) {
+			b.WriteString(subquerySQL)
+			if desc {
+				b.WriteString(" DESC")
+			}
+			b.WriteString(" NULLS LAST")
+		})
+		s.OrderExprFunc(func(b *sql.Builder) {
+			b.Ident(sql.Lower(s.C(entity.FieldName)))
+		})
+	}
+}
+
 // applyEntityOrder applies the ORDER BY for q.OrderBy / q.OrderDirection and
 // returns the resolved order field name for logging. When no direction is
 // given, timestamps sort newest first and every other field ascending.
@@ -839,6 +944,19 @@ func applyEntityOrder(qb *ent.EntityQuery, gid uuid.UUID, q EntityQuery) (*ent.E
 	case "updatedAt":
 		orderBy = entity.FieldUpdatedAt
 		defaultDesc = true
+	case "purchaseDate":
+		desc := q.OrderDirection == "desc" || q.OrderDirection == ""
+		return qb.Order(orderByNullableField(entity.FieldPurchaseDate, desc)), entity.FieldPurchaseDate
+	case "purchaseFrom":
+		return qb.Order(orderByPurchaseFrom(q.OrderDirection == "desc")), entity.FieldPurchaseFrom
+	case "orderNumber":
+		return qb.Order(orderByOrderNumber(q.OrderDirection == "desc")), "order_number"
+	case "unitPrice":
+		sub := `COALESCE((SELECT pe.unit_price FROM purchase_entries pe WHERE pe.entity_id = entities.id ORDER BY (pe.purchase_date IS NULL), pe.purchase_date DESC, pe.created_at DESC LIMIT 1), entities.purchase_price)`
+		return qb.Order(orderByPurchaseMetric(sub, q.OrderDirection == "desc")), "unit_price"
+	case "totalSpent":
+		sub := `COALESCE((SELECT SUM(pe.quantity * pe.unit_price) FROM purchase_entries pe WHERE pe.entity_id = entities.id), entities.purchase_price * entities.quantity)`
+		return qb.Order(orderByPurchaseMetric(sub, q.OrderDirection == "desc")), "total_spent"
 	case "assetId":
 		orderBy = entity.FieldAssetID
 	case "quantity":
@@ -1048,6 +1166,11 @@ func (r *EntityRepository) QueryByGroup(ctx context.Context, gid uuid.UUID, q En
 			}
 		}
 		childSpan.End()
+	} else if len(entities) > 0 {
+		if err := r.enrichEntitiesPurchaseSummary(ctx, entities); err != nil {
+			recordSpanError(span, err)
+			return PaginationResult[EntitySummary]{}, err
+		}
 	}
 
 	span.SetAttributes(
@@ -1061,6 +1184,60 @@ func (r *EntityRepository) QueryByGroup(ctx context.Context, gid uuid.UUID, q En
 		Total:    count,
 		Items:    entities,
 	}, nil
+}
+
+func (r *EntityRepository) enrichEntitiesPurchaseSummary(ctx context.Context, entities []EntitySummary) error {
+	ids := lo.Map(entities, func(e EntitySummary, _ int) uuid.UUID { return e.ID })
+	entries, err := r.db.PurchaseEntry.Query().
+		Where(purchaseentry.EntityIDIn(ids...)).
+		All(ctx)
+	if err != nil {
+		return err
+	}
+
+	byEntity := make(map[uuid.UUID][]*ent.PurchaseEntry)
+	for _, pe := range entries {
+		byEntity[pe.EntityID] = append(byEntity[pe.EntityID], pe)
+	}
+
+	for i := range entities {
+		entEntries := byEntity[entities[i].ID]
+		if len(entEntries) == 0 {
+			entities[i].UnitPrice = entities[i].PurchasePrice
+			if entities[i].PurchasePrice > 0 && entities[i].Quantity > 0 {
+				entities[i].TotalSpent = math.Round(entities[i].PurchasePrice*entities[i].Quantity*100) / 100
+			}
+			continue
+		}
+
+		resp := buildPurchaseEntriesResponse(entities[i].ID, entEntries)
+		entities[i].TotalSpent = resp.TotalSpent
+		if len(resp.Entries) > 0 {
+			entities[i].UnitPrice = resp.Entries[0].UnitPrice
+		} else {
+			entities[i].UnitPrice = entities[i].PurchasePrice
+		}
+
+		for _, pe := range resp.Entries {
+			if entities[i].OrderNumber == "" && pe.OrderNumber != "" {
+				entities[i].OrderNumber = pe.OrderNumber
+				if pe.PurchaseURL != "" {
+					entities[i].PurchaseUrl = pe.PurchaseURL
+				}
+			}
+			if entities[i].PurchaseUrl == "" && pe.PurchaseURL != "" {
+				entities[i].PurchaseUrl = pe.PurchaseURL
+			}
+			if entities[i].PurchaseFrom == "" && pe.PurchaseFrom != "" {
+				entities[i].PurchaseFrom = pe.PurchaseFrom
+			}
+			if entities[i].PurchaseDate.Time().IsZero() && pe.PurchaseDate != nil && !pe.PurchaseDate.IsZero() {
+				entities[i].PurchaseDate = types.DateFromDBTime(*pe.PurchaseDate)
+			}
+		}
+	}
+
+	return nil
 }
 
 // getChildItemCounts returns a map of entity ID → sum of child item quantities for the given location IDs.

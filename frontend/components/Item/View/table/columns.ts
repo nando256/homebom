@@ -1,7 +1,7 @@
 import type { Column, ColumnDef } from "@tanstack/vue-table";
 import { h } from "vue";
 import DropdownAction from "./data-table-dropdown.vue";
-import { ArrowDown, ArrowUpDown, Check, X } from "lucide-vue-next";
+import { ArrowDown, ArrowUpDown, Check, ExternalLink, X } from "lucide-vue-next";
 import Button from "~/components/ui/button/Button.vue";
 import Checkbox from "~/components/Form/Checkbox.vue";
 import type { EntitySummary } from "~/lib/api/types/data-contracts";
@@ -9,6 +9,21 @@ import type { EntitySummary } from "~/lib/api/types/data-contracts";
 import Currency from "~/components/global/Currency.vue";
 import DateTime from "~/components/global/DateTime.vue";
 import { cn } from "~/lib/utils";
+
+function resolveOrderUrl(item: Pick<EntitySummary, "purchaseUrl" | "purchaseFrom">): string | null {
+  const raw = item.purchaseUrl?.trim();
+  if (raw && (raw.startsWith("https://") || raw.startsWith("http://"))) {
+    return raw;
+  }
+  const vendor = (item.purchaseFrom || "").toLowerCase();
+  if (vendor.includes("aliexpress")) {
+    return "https://www.aliexpress.com/p/order/index.html";
+  }
+  if (vendor.includes("amazon")) {
+    return "https://www.amazon.co.jp/gp/your-account/order-history";
+  }
+  return null;
+}
 
 /**
  * Create columns with i18n support.
@@ -140,6 +155,105 @@ export function makeColumns({
         ),
       cell: ({ row }) =>
         h("div", { class: "text-center" }, h(Currency, { amount: Number(row.getValue("purchasePrice")) })),
+    },
+    {
+      id: "purchaseDate",
+      accessorKey: "purchaseDate",
+      header: ({ column }) =>
+        h(
+          Button,
+          {
+            variant: "ghost",
+            onClick: () => !disableSort && column.toggleSorting(column.getIsSorted() === "asc"),
+          },
+          () => sortable(column, "purchases.fields.date")
+        ),
+      cell: ({ row }) =>
+        h(
+          "div",
+          { class: "text-center text-sm" },
+          h(DateTime, { date: row.getValue("purchaseDate") as Date, format: "short", datetimeType: "date" })
+        ),
+    },
+    {
+      id: "purchaseFrom",
+      accessorKey: "purchaseFrom",
+      header: ({ column }) =>
+        h(
+          Button,
+          {
+            variant: "ghost",
+            onClick: () => !disableSort && column.toggleSorting(column.getIsSorted() === "asc"),
+          },
+          () => sortable(column, "purchases.fields.vendor")
+        ),
+      cell: ({ row }) => h("div", { class: "text-sm" }, String(row.getValue("purchaseFrom") ?? "")),
+    },
+    {
+      id: "orderNumber",
+      accessorKey: "orderNumber",
+      header: ({ column }) =>
+        h(
+          Button,
+          {
+            variant: "ghost",
+            onClick: () => !disableSort && column.toggleSorting(column.getIsSorted() === "asc"),
+          },
+          () => sortable(column, "purchases.fields.order_number")
+        ),
+      cell: ({ row }) => {
+        const item = row.original as EntitySummary;
+        const url = resolveOrderUrl(item);
+        const label = item.orderNumber || (item.purchaseUrl ? t("purchases.order_detail_link") : "");
+        if (url && label) {
+          return h(
+            "a",
+            {
+              href: url,
+              target: "_blank",
+              rel: "noopener noreferrer",
+              class: "inline-flex items-center gap-1 text-sm text-primary hover:underline",
+              onClick: (e: MouseEvent) => e.stopPropagation(),
+            },
+            [label, h(ExternalLink, { class: "h-3.5 w-3.5" })]
+          );
+        }
+        return h("div", { class: "text-sm" }, item.orderNumber ?? "");
+      },
+    },
+    {
+      id: "unitPrice",
+      accessorKey: "unitPrice",
+      header: ({ column }) =>
+        h(
+          Button,
+          {
+            variant: "ghost",
+            onClick: () => !disableSort && column.toggleSorting(column.getIsSorted() === "asc"),
+          },
+          () => sortable(column, "purchases.fields.unit_price")
+        ),
+      cell: ({ row }) => {
+        const item = row.original as EntitySummary;
+        return h("div", { class: "text-center" }, h(Currency, { amount: Number(item.unitPrice ?? item.purchasePrice ?? 0) }));
+      },
+    },
+    {
+      id: "totalSpent",
+      accessorKey: "totalSpent",
+      header: ({ column }) =>
+        h(
+          Button,
+          {
+            variant: "ghost",
+            onClick: () => !disableSort && column.toggleSorting(column.getIsSorted() === "asc"),
+          },
+          () => sortable(column, "purchases.fields.total")
+        ),
+      cell: ({ row }) => {
+        const item = row.original as EntitySummary;
+        return h("div", { class: "text-center" }, h(Currency, { amount: Number(item.totalSpent ?? 0) }));
+      },
     },
     {
       id: "location",
