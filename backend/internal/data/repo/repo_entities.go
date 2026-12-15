@@ -15,6 +15,8 @@ import (
 	"github.com/sysadminsmedia/homebox/backend/internal/core/services/reporting/eventbus"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/attachment"
+	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/build"
+	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/builditem"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/entity"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/entityfield"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/entitytype"
@@ -169,8 +171,10 @@ type (
 		AssetID     AssetID   `json:"assetId,string"`
 		Name        string    `json:"name"`
 		Description string    `json:"description"`
-		Quantity    float64   `json:"quantity"`
-		Insured     bool      `json:"insured"`
+		Quantity     float64   `json:"quantity"`
+		UsedInBuilds int       `json:"usedInBuilds"`
+		TotalStock   float64   `json:"totalStock"`
+		Insured      bool      `json:"insured"`
 		Archived    bool      `json:"archived"`
 		CreatedAt   time.Time `json:"createdAt"`
 		UpdatedAt   time.Time `json:"updatedAt"`
@@ -299,6 +303,7 @@ func mapEntitySummary(e *ent.Entity) EntitySummary {
 		Description:   e.Description,
 		ImportRef:     e.ImportRef,
 		Quantity:      e.Quantity,
+		TotalStock:    e.Quantity,
 		CreatedAt:     e.CreatedAt,
 		UpdatedAt:     e.UpdatedAt,
 		Archived:      e.Archived,
@@ -1159,6 +1164,10 @@ func (r *EntityRepository) QueryByGroup(ctx context.Context, gid uuid.UUID, q En
 			recordSpanError(span, err)
 			return PaginationResult[EntitySummary]{}, err
 		}
+		if err := r.enrichEntitiesBuildUsage(ctx, gid, entities); err != nil {
+			recordSpanError(span, err)
+			return PaginationResult[EntitySummary]{}, err
+		}
 	}
 
 	span.SetAttributes(
@@ -1223,6 +1232,35 @@ func (r *EntityRepository) enrichEntitiesPurchaseSummary(ctx context.Context, en
 				entities[i].PurchaseDate = types.DateFromDBTime(*pe.PurchaseDate)
 			}
 		}
+	}
+
+	return nil
+}
+
+func (r *EntityRepository) enrichEntitiesBuildUsage(ctx context.Context, gid uuid.UUID, entities []EntitySummary) error {
+	ids := lo.Map(entities, func(e EntitySummary, _ int) uuid.UUID { return e.ID })
+	consumedItems, err := r.db.BuildItem.Query().
+		Where(
+			builditem.EntityIDIn(ids...),
+			builditem.HasBuildWith(
+				build.GroupID(gid),
+				build.StockConsumed(true),
+			),
+		).
+		All(ctx)
+	if err != nil {
+		return err
+	}
+
+	usedByEntity := make(map[uuid.UUID]int)
+	for _, bi := range consumedItems {
+		usedByEntity[bi.EntityID] += bi.Quantity
+	}
+
+	for i := range entities {
+		used := usedByEntity[entities[i].ID]
+		entities[i].UsedInBuilds = used
+		entities[i].TotalStock = entities[i].Quantity + float64(used)
 	}
 
 	return nil

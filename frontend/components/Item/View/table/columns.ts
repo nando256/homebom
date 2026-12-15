@@ -125,6 +125,40 @@ export function makeColumns({
       cell: ({ row }) => h("span", { class: "text-sm font-medium" }, row.getValue("name")),
     },
     {
+      id: "totalStock",
+      accessorKey: "totalStock",
+      header: ({ column }) =>
+        h(
+          Button,
+          {
+            variant: "ghost",
+            onClick: () => !disableSort && column.toggleSorting(column.getIsSorted() === "asc"),
+          },
+          () => sortable(column, "items.total_stock")
+        ),
+      cell: ({ row }) => {
+        const item = row.original as EntitySummary;
+        return h("div", { class: "text-center" }, String(item.totalStock ?? item.quantity ?? 0));
+      },
+    },
+    {
+      id: "usedInBuilds",
+      accessorKey: "usedInBuilds",
+      header: ({ column }) =>
+        h(
+          Button,
+          {
+            variant: "ghost",
+            onClick: () => !disableSort && column.toggleSorting(column.getIsSorted() === "asc"),
+          },
+          () => sortable(column, "items.used_in_builds")
+        ),
+      cell: ({ row }) => {
+        const item = row.original as EntitySummary;
+        return h("div", { class: "text-center" }, String(item.usedInBuilds ?? 0));
+      },
+    },
+    {
       id: "quantity",
       accessorKey: "quantity",
       header: ({ column }) =>
@@ -134,7 +168,7 @@ export function makeColumns({
             variant: "ghost",
             onClick: () => !disableSort && column.toggleSorting(column.getIsSorted() === "asc"),
           },
-          () => sortable(column, "items.quantity")
+          () => sortable(column, "items.in_stock")
         ),
       cell: ({ row }) => h("div", { class: "text-center" }, String(row.getValue("quantity") ?? "")),
     },

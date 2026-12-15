@@ -46,6 +46,8 @@
   const defaultVisible = [
     "image",
     "name",
+    "totalStock",
+    "usedInBuilds",
     "quantity",
     "purchaseDate",
     "purchaseFrom",

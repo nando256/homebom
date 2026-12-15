@@ -48,16 +48,17 @@
               </TooltipContent>
             </Tooltip>
             <div class="grow" />
-            <Tooltip>
-              <TooltipTrigger>
-                <Badge>
-                  {{ item.quantity }}
-                </Badge>
-              </TooltipTrigger>
-              <TooltipContent>
-                {{ $t("global.quantity") }}
-              </TooltipContent>
-            </Tooltip>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 text-xs">
+            <Badge variant="outline">
+              {{ $t("items.total_stock") }}: {{ item.totalStock ?? item.quantity }}
+            </Badge>
+            <Badge variant="secondary">
+              {{ $t("items.used_in_builds") }}: {{ item.usedInBuilds ?? 0 }}
+            </Badge>
+            <Badge>
+              {{ $t("items.in_stock") }}: {{ item.quantity }}
+            </Badge>
           </div>
         </TooltipProvider>
         <Markdown class="mb-2 line-clamp-3 text-ellipsis" :source="item.description" />

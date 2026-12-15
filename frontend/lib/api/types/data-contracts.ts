@@ -1038,6 +1038,8 @@ export interface EntitySummary {
   purchasePrice: number;
   purchaseUrl?: string;
   quantity: number;
+  totalStock?: number;
+  usedInBuilds?: number;
   /** Sale details */
   soldDate: Date | string;
   tags: TagSummary[];
