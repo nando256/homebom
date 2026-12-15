@@ -44,6 +44,7 @@
   const defaultPageSize = preferences.value.itemsPerTablePage;
   const tableHeadersData = preferences.value.tableHeaders;
   const defaultVisible = [
+    "image",
     "name",
     "quantity",
     "purchaseDate",

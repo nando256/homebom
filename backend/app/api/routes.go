@@ -257,6 +257,8 @@ func (a *app) mountRoutes(r *chi.Mux, chain *errchain.ErrChain, repos *repo.AllR
 		r.Get("/builds/{id}", chain.ToHandlerFunc(v1Ctrl.HandleBuildsGet(), userMW...))
 		r.Put("/builds/{id}", chain.ToHandlerFunc(v1Ctrl.HandleBuildsUpdate(), userMW...))
 		r.Delete("/builds/{id}", chain.ToHandlerFunc(v1Ctrl.HandleBuildsDelete(), userMW...))
+		r.Post("/builds/{id}/image", chain.ToHandlerFunc(v1Ctrl.HandleBuildsImageUpload(), userMW...))
+		r.Delete("/builds/{id}/image", chain.ToHandlerFunc(v1Ctrl.HandleBuildsImageDelete(), userMW...))
 		r.Post("/builds/{id}/consume", chain.ToHandlerFunc(v1Ctrl.HandleBuildsConsume(), userMW...))
 		r.Post("/builds/{id}/release", chain.ToHandlerFunc(v1Ctrl.HandleBuildsRelease(), userMW...))
 		r.Get("/items/{id}/builds", chain.ToHandlerFunc(v1Ctrl.HandleItemBuildsGet(), userMW...))
@@ -321,6 +323,10 @@ func (a *app) mountRoutes(r *chi.Mux, chain *errchain.ErrChain, repos *repo.AllR
 		r.Get(
 			"/entities/{id}/attachments/{attachment_id}",
 			chain.ToHandlerFunc(v1Ctrl.HandleEntityAttachmentGet(), assetMW...),
+		)
+		r.Get(
+			"/builds/{id}/image",
+			chain.ToHandlerFunc(v1Ctrl.HandleBuildsImageGet(), assetMW...),
 		)
 
 		// Labelmaker

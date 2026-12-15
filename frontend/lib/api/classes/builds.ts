@@ -35,4 +35,19 @@ export class BuildsApi extends BaseAPI {
       body: {},
     });
   }
+
+  uploadImage(id: string, file: File) {
+    const formData = new FormData();
+    formData.append("file", file);
+    return this.http.post<FormData, BuildOut>({
+      url: route(`/builds/${id}/image`),
+      data: formData,
+    });
+  }
+
+  deleteImage(id: string) {
+    return this.http.delete<BuildOut>({
+      url: route(`/builds/${id}/image`),
+    });
+  }
 }

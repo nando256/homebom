@@ -91,6 +91,16 @@ func ConsumedAt(v time.Time) predicate.Build {
 	return predicate.Build(sql.FieldEQ(FieldConsumedAt, v))
 }
 
+// ImagePath applies equality check predicate on the "image_path" field. It's identical to ImagePathEQ.
+func ImagePath(v string) predicate.Build {
+	return predicate.Build(sql.FieldEQ(FieldImagePath, v))
+}
+
+// ImageMime applies equality check predicate on the "image_mime" field. It's identical to ImageMimeEQ.
+func ImageMime(v string) predicate.Build {
+	return predicate.Build(sql.FieldEQ(FieldImageMime, v))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.Build {
 	return predicate.Build(sql.FieldEQ(FieldCreatedAt, v))
@@ -409,6 +419,156 @@ func ConsumedAtIsNil() predicate.Build {
 // ConsumedAtNotNil applies the NotNil predicate on the "consumed_at" field.
 func ConsumedAtNotNil() predicate.Build {
 	return predicate.Build(sql.FieldNotNull(FieldConsumedAt))
+}
+
+// ImagePathEQ applies the EQ predicate on the "image_path" field.
+func ImagePathEQ(v string) predicate.Build {
+	return predicate.Build(sql.FieldEQ(FieldImagePath, v))
+}
+
+// ImagePathNEQ applies the NEQ predicate on the "image_path" field.
+func ImagePathNEQ(v string) predicate.Build {
+	return predicate.Build(sql.FieldNEQ(FieldImagePath, v))
+}
+
+// ImagePathIn applies the In predicate on the "image_path" field.
+func ImagePathIn(vs ...string) predicate.Build {
+	return predicate.Build(sql.FieldIn(FieldImagePath, vs...))
+}
+
+// ImagePathNotIn applies the NotIn predicate on the "image_path" field.
+func ImagePathNotIn(vs ...string) predicate.Build {
+	return predicate.Build(sql.FieldNotIn(FieldImagePath, vs...))
+}
+
+// ImagePathGT applies the GT predicate on the "image_path" field.
+func ImagePathGT(v string) predicate.Build {
+	return predicate.Build(sql.FieldGT(FieldImagePath, v))
+}
+
+// ImagePathGTE applies the GTE predicate on the "image_path" field.
+func ImagePathGTE(v string) predicate.Build {
+	return predicate.Build(sql.FieldGTE(FieldImagePath, v))
+}
+
+// ImagePathLT applies the LT predicate on the "image_path" field.
+func ImagePathLT(v string) predicate.Build {
+	return predicate.Build(sql.FieldLT(FieldImagePath, v))
+}
+
+// ImagePathLTE applies the LTE predicate on the "image_path" field.
+func ImagePathLTE(v string) predicate.Build {
+	return predicate.Build(sql.FieldLTE(FieldImagePath, v))
+}
+
+// ImagePathContains applies the Contains predicate on the "image_path" field.
+func ImagePathContains(v string) predicate.Build {
+	return predicate.Build(sql.FieldContains(FieldImagePath, v))
+}
+
+// ImagePathHasPrefix applies the HasPrefix predicate on the "image_path" field.
+func ImagePathHasPrefix(v string) predicate.Build {
+	return predicate.Build(sql.FieldHasPrefix(FieldImagePath, v))
+}
+
+// ImagePathHasSuffix applies the HasSuffix predicate on the "image_path" field.
+func ImagePathHasSuffix(v string) predicate.Build {
+	return predicate.Build(sql.FieldHasSuffix(FieldImagePath, v))
+}
+
+// ImagePathIsNil applies the IsNil predicate on the "image_path" field.
+func ImagePathIsNil() predicate.Build {
+	return predicate.Build(sql.FieldIsNull(FieldImagePath))
+}
+
+// ImagePathNotNil applies the NotNil predicate on the "image_path" field.
+func ImagePathNotNil() predicate.Build {
+	return predicate.Build(sql.FieldNotNull(FieldImagePath))
+}
+
+// ImagePathEqualFold applies the EqualFold predicate on the "image_path" field.
+func ImagePathEqualFold(v string) predicate.Build {
+	return predicate.Build(sql.FieldEqualFold(FieldImagePath, v))
+}
+
+// ImagePathContainsFold applies the ContainsFold predicate on the "image_path" field.
+func ImagePathContainsFold(v string) predicate.Build {
+	return predicate.Build(sql.FieldContainsFold(FieldImagePath, v))
+}
+
+// ImageMimeEQ applies the EQ predicate on the "image_mime" field.
+func ImageMimeEQ(v string) predicate.Build {
+	return predicate.Build(sql.FieldEQ(FieldImageMime, v))
+}
+
+// ImageMimeNEQ applies the NEQ predicate on the "image_mime" field.
+func ImageMimeNEQ(v string) predicate.Build {
+	return predicate.Build(sql.FieldNEQ(FieldImageMime, v))
+}
+
+// ImageMimeIn applies the In predicate on the "image_mime" field.
+func ImageMimeIn(vs ...string) predicate.Build {
+	return predicate.Build(sql.FieldIn(FieldImageMime, vs...))
+}
+
+// ImageMimeNotIn applies the NotIn predicate on the "image_mime" field.
+func ImageMimeNotIn(vs ...string) predicate.Build {
+	return predicate.Build(sql.FieldNotIn(FieldImageMime, vs...))
+}
+
+// ImageMimeGT applies the GT predicate on the "image_mime" field.
+func ImageMimeGT(v string) predicate.Build {
+	return predicate.Build(sql.FieldGT(FieldImageMime, v))
+}
+
+// ImageMimeGTE applies the GTE predicate on the "image_mime" field.
+func ImageMimeGTE(v string) predicate.Build {
+	return predicate.Build(sql.FieldGTE(FieldImageMime, v))
+}
+
+// ImageMimeLT applies the LT predicate on the "image_mime" field.
+func ImageMimeLT(v string) predicate.Build {
+	return predicate.Build(sql.FieldLT(FieldImageMime, v))
+}
+
+// ImageMimeLTE applies the LTE predicate on the "image_mime" field.
+func ImageMimeLTE(v string) predicate.Build {
+	return predicate.Build(sql.FieldLTE(FieldImageMime, v))
+}
+
+// ImageMimeContains applies the Contains predicate on the "image_mime" field.
+func ImageMimeContains(v string) predicate.Build {
+	return predicate.Build(sql.FieldContains(FieldImageMime, v))
+}
+
+// ImageMimeHasPrefix applies the HasPrefix predicate on the "image_mime" field.
+func ImageMimeHasPrefix(v string) predicate.Build {
+	return predicate.Build(sql.FieldHasPrefix(FieldImageMime, v))
+}
+
+// ImageMimeHasSuffix applies the HasSuffix predicate on the "image_mime" field.
+func ImageMimeHasSuffix(v string) predicate.Build {
+	return predicate.Build(sql.FieldHasSuffix(FieldImageMime, v))
+}
+
+// ImageMimeIsNil applies the IsNil predicate on the "image_mime" field.
+func ImageMimeIsNil() predicate.Build {
+	return predicate.Build(sql.FieldIsNull(FieldImageMime))
+}
+
+// ImageMimeNotNil applies the NotNil predicate on the "image_mime" field.
+func ImageMimeNotNil() predicate.Build {
+	return predicate.Build(sql.FieldNotNull(FieldImageMime))
+}
+
+// ImageMimeEqualFold applies the EqualFold predicate on the "image_mime" field.
+func ImageMimeEqualFold(v string) predicate.Build {
+	return predicate.Build(sql.FieldEqualFold(FieldImageMime, v))
+}
+
+// ImageMimeContainsFold applies the ContainsFold predicate on the "image_mime" field.
+func ImageMimeContainsFold(v string) predicate.Build {
+	return predicate.Build(sql.FieldContainsFold(FieldImageMime, v))
 }
 
 // HasGroup applies the HasEdge predicate on the "group" edge.

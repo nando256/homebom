@@ -78,6 +78,8 @@ type (
 		HasShortage       bool       `json:"hasShortage"`
 		ShortageCount     int        `json:"shortageCount"`
 		BuildableCount    int        `json:"buildableCount"`
+		HasImage          bool       `json:"hasImage"`
+		ImageUpdatedAt    *time.Time `json:"imageUpdatedAt,omitempty"`
 		CreatedAt         time.Time  `json:"createdAt"`
 		UpdatedAt         time.Time  `json:"updatedAt"`
 	}
@@ -265,6 +267,13 @@ func mapBuildSummaryAndItems(b *ent.Build, usedMap map[uuid.UUID]int) (BuildSumm
 		})
 	}
 
+	hasImage := b.ImagePath != nil && *b.ImagePath != ""
+	var imageUpdatedAt *time.Time
+	if hasImage {
+		t := b.UpdatedAt
+		imageUpdatedAt = &t
+	}
+
 	summary := BuildSummary{
 		ID:                b.ID,
 		Name:              b.Name,
@@ -278,6 +287,8 @@ func mapBuildSummaryAndItems(b *ent.Build, usedMap map[uuid.UUID]int) (BuildSumm
 		HasShortage:       shortageCount > 0,
 		ShortageCount:     shortageCount,
 		BuildableCount:    buildableCount,
+		HasImage:          hasImage,
+		ImageUpdatedAt:    imageUpdatedAt,
 		CreatedAt:         b.CreatedAt,
 		UpdatedAt:         b.UpdatedAt,
 	}
@@ -678,4 +689,84 @@ func (r *BuildRepository) GetBuildsByItemID(ctx context.Context, gid, itemID uui
 		TotalStock:        entItem.Quantity + float64(consumedQty),
 		Builds:            usages,
 	}, nil
+}
+
+func (r *BuildRepository) GetImageInfo(ctx context.Context, gid, buildID uuid.UUID) (string, string, error) {
+	b, err := r.db.Build.Query().
+		Where(build.ID(buildID), build.GroupID(gid)).
+		Only(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return "", "", validate.NewRequestError(err, http.StatusNotFound)
+		}
+		return "", "", err
+	}
+	if b.ImagePath == nil || *b.ImagePath == "" {
+		return "", "", validate.NewRequestError(errors.New("build image not found"), http.StatusNotFound)
+	}
+	mimeType := "application/octet-stream"
+	if b.ImageMime != nil && *b.ImageMime != "" {
+		mimeType = *b.ImageMime
+	}
+	return *b.ImagePath, mimeType, nil
+}
+
+func (r *BuildRepository) SetImageInfo(ctx context.Context, gid, buildID uuid.UUID, path, mimeType string) (string, BuildOut, error) {
+	b, err := r.db.Build.Query().
+		Where(build.ID(buildID), build.GroupID(gid)).
+		Only(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return "", BuildOut{}, validate.NewRequestError(err, http.StatusNotFound)
+		}
+		return "", BuildOut{}, err
+	}
+
+	oldPath := ""
+	if b.ImagePath != nil {
+		oldPath = *b.ImagePath
+	}
+
+	if err := r.db.Build.UpdateOneID(b.ID).
+		SetImagePath(path).
+		SetImageMime(mimeType).
+		Exec(ctx); err != nil {
+		return "", BuildOut{}, err
+	}
+
+	out, err := r.GetOne(ctx, gid, buildID)
+	if err != nil {
+		return "", BuildOut{}, err
+	}
+	return oldPath, out, nil
+}
+
+func (r *BuildRepository) ClearImageInfo(ctx context.Context, gid, buildID uuid.UUID) (string, BuildOut, error) {
+	b, err := r.db.Build.Query().
+		Where(build.ID(buildID), build.GroupID(gid)).
+		Only(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return "", BuildOut{}, validate.NewRequestError(err, http.StatusNotFound)
+		}
+		return "", BuildOut{}, err
+	}
+
+	oldPath := ""
+	if b.ImagePath != nil {
+		oldPath = *b.ImagePath
+	}
+
+	if err := r.db.Build.UpdateOneID(b.ID).
+		ClearImagePath().
+		ClearImageMime().
+		Exec(ctx); err != nil {
+		return "", BuildOut{}, err
+	}
+
+	out, err := r.GetOne(ctx, gid, buildID)
+	if err != nil {
+		return "", BuildOut{}, err
+	}
+	return oldPath, out, nil
 }

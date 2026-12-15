@@ -139,6 +139,8 @@ var (
 		{Name: "status", Type: field.TypeEnum, Enums: []string{"draft", "built", "disassembled"}, Default: "draft"},
 		{Name: "stock_consumed", Type: field.TypeBool, Default: false},
 		{Name: "consumed_at", Type: field.TypeTime, Nullable: true},
+		{Name: "image_path", Type: field.TypeString, Nullable: true, Size: 512},
+		{Name: "image_mime", Type: field.TypeString, Nullable: true, Size: 128},
 		{Name: "group_id", Type: field.TypeUUID},
 	}
 	// BuildsTable holds the schema information for the "builds" table.
@@ -149,7 +151,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "builds_groups_builds",
-				Columns:    []*schema.Column{BuildsColumns[8]},
+				Columns:    []*schema.Column{BuildsColumns[10]},
 				RefColumns: []*schema.Column{GroupsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -168,7 +170,7 @@ var (
 			{
 				Name:    "build_group_id",
 				Unique:  false,
-				Columns: []*schema.Column{BuildsColumns[8]},
+				Columns: []*schema.Column{BuildsColumns[10]},
 			},
 		},
 	}

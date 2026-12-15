@@ -2634,6 +2634,8 @@ type BuildMutation struct {
 	status             *build.Status
 	stock_consumed     *bool
 	consumed_at        *time.Time
+	image_path         *string
+	image_mime         *string
 	clearedFields      map[string]struct{}
 	group              *uuid.UUID
 	clearedgroup       bool
@@ -3063,6 +3065,104 @@ func (m *BuildMutation) ResetConsumedAt() {
 	delete(m.clearedFields, build.FieldConsumedAt)
 }
 
+// SetImagePath sets the "image_path" field.
+func (m *BuildMutation) SetImagePath(s string) {
+	m.image_path = &s
+}
+
+// ImagePath returns the value of the "image_path" field in the mutation.
+func (m *BuildMutation) ImagePath() (r string, exists bool) {
+	v := m.image_path
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldImagePath returns the old "image_path" field's value of the Build entity.
+// If the Build object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BuildMutation) OldImagePath(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldImagePath is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldImagePath requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldImagePath: %w", err)
+	}
+	return oldValue.ImagePath, nil
+}
+
+// ClearImagePath clears the value of the "image_path" field.
+func (m *BuildMutation) ClearImagePath() {
+	m.image_path = nil
+	m.clearedFields[build.FieldImagePath] = struct{}{}
+}
+
+// ImagePathCleared returns if the "image_path" field was cleared in this mutation.
+func (m *BuildMutation) ImagePathCleared() bool {
+	_, ok := m.clearedFields[build.FieldImagePath]
+	return ok
+}
+
+// ResetImagePath resets all changes to the "image_path" field.
+func (m *BuildMutation) ResetImagePath() {
+	m.image_path = nil
+	delete(m.clearedFields, build.FieldImagePath)
+}
+
+// SetImageMime sets the "image_mime" field.
+func (m *BuildMutation) SetImageMime(s string) {
+	m.image_mime = &s
+}
+
+// ImageMime returns the value of the "image_mime" field in the mutation.
+func (m *BuildMutation) ImageMime() (r string, exists bool) {
+	v := m.image_mime
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldImageMime returns the old "image_mime" field's value of the Build entity.
+// If the Build object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BuildMutation) OldImageMime(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldImageMime is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldImageMime requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldImageMime: %w", err)
+	}
+	return oldValue.ImageMime, nil
+}
+
+// ClearImageMime clears the value of the "image_mime" field.
+func (m *BuildMutation) ClearImageMime() {
+	m.image_mime = nil
+	m.clearedFields[build.FieldImageMime] = struct{}{}
+}
+
+// ImageMimeCleared returns if the "image_mime" field was cleared in this mutation.
+func (m *BuildMutation) ImageMimeCleared() bool {
+	_, ok := m.clearedFields[build.FieldImageMime]
+	return ok
+}
+
+// ResetImageMime resets all changes to the "image_mime" field.
+func (m *BuildMutation) ResetImageMime() {
+	m.image_mime = nil
+	delete(m.clearedFields, build.FieldImageMime)
+}
+
 // ClearGroup clears the "group" edge to the Group entity.
 func (m *BuildMutation) ClearGroup() {
 	m.clearedgroup = true
@@ -3178,7 +3278,7 @@ func (m *BuildMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *BuildMutation) Fields() []string {
-	fields := make([]string, 0, 8)
+	fields := make([]string, 0, 10)
 	if m.created_at != nil {
 		fields = append(fields, build.FieldCreatedAt)
 	}
@@ -3202,6 +3302,12 @@ func (m *BuildMutation) Fields() []string {
 	}
 	if m.consumed_at != nil {
 		fields = append(fields, build.FieldConsumedAt)
+	}
+	if m.image_path != nil {
+		fields = append(fields, build.FieldImagePath)
+	}
+	if m.image_mime != nil {
+		fields = append(fields, build.FieldImageMime)
 	}
 	return fields
 }
@@ -3227,6 +3333,10 @@ func (m *BuildMutation) Field(name string) (ent.Value, bool) {
 		return m.StockConsumed()
 	case build.FieldConsumedAt:
 		return m.ConsumedAt()
+	case build.FieldImagePath:
+		return m.ImagePath()
+	case build.FieldImageMime:
+		return m.ImageMime()
 	}
 	return nil, false
 }
@@ -3252,6 +3362,10 @@ func (m *BuildMutation) OldField(ctx context.Context, name string) (ent.Value, e
 		return m.OldStockConsumed(ctx)
 	case build.FieldConsumedAt:
 		return m.OldConsumedAt(ctx)
+	case build.FieldImagePath:
+		return m.OldImagePath(ctx)
+	case build.FieldImageMime:
+		return m.OldImageMime(ctx)
 	}
 	return nil, fmt.Errorf("unknown Build field %s", name)
 }
@@ -3317,6 +3431,20 @@ func (m *BuildMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetConsumedAt(v)
 		return nil
+	case build.FieldImagePath:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetImagePath(v)
+		return nil
+	case build.FieldImageMime:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetImageMime(v)
+		return nil
 	}
 	return fmt.Errorf("unknown Build field %s", name)
 }
@@ -3353,6 +3481,12 @@ func (m *BuildMutation) ClearedFields() []string {
 	if m.FieldCleared(build.FieldConsumedAt) {
 		fields = append(fields, build.FieldConsumedAt)
 	}
+	if m.FieldCleared(build.FieldImagePath) {
+		fields = append(fields, build.FieldImagePath)
+	}
+	if m.FieldCleared(build.FieldImageMime) {
+		fields = append(fields, build.FieldImageMime)
+	}
 	return fields
 }
 
@@ -3372,6 +3506,12 @@ func (m *BuildMutation) ClearField(name string) error {
 		return nil
 	case build.FieldConsumedAt:
 		m.ClearConsumedAt()
+		return nil
+	case build.FieldImagePath:
+		m.ClearImagePath()
+		return nil
+	case build.FieldImageMime:
+		m.ClearImageMime()
 		return nil
 	}
 	return fmt.Errorf("unknown Build nullable field %s", name)
@@ -3404,6 +3544,12 @@ func (m *BuildMutation) ResetField(name string) error {
 		return nil
 	case build.FieldConsumedAt:
 		m.ResetConsumedAt()
+		return nil
+	case build.FieldImagePath:
+		m.ResetImagePath()
+		return nil
+	case build.FieldImageMime:
+		m.ResetImageMime()
 		return nil
 	}
 	return fmt.Errorf("unknown Build field %s", name)

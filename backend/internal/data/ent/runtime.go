@@ -173,6 +173,14 @@ func init() {
 	buildDescStockConsumed := buildFields[3].Descriptor()
 	// build.DefaultStockConsumed holds the default value on creation for the stock_consumed field.
 	build.DefaultStockConsumed = buildDescStockConsumed.Default.(bool)
+	// buildDescImagePath is the schema descriptor for image_path field.
+	buildDescImagePath := buildFields[5].Descriptor()
+	// build.ImagePathValidator is a validator for the "image_path" field. It is called by the builders before save.
+	build.ImagePathValidator = buildDescImagePath.Validators[0].(func(string) error)
+	// buildDescImageMime is the schema descriptor for image_mime field.
+	buildDescImageMime := buildFields[6].Descriptor()
+	// build.ImageMimeValidator is a validator for the "image_mime" field. It is called by the builders before save.
+	build.ImageMimeValidator = buildDescImageMime.Validators[0].(func(string) error)
 	// buildDescID is the schema descriptor for id field.
 	buildDescID := buildMixinFields0[0].Descriptor()
 	// build.DefaultID holds the default value on creation for the id field.

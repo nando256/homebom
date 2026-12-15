@@ -46,6 +46,14 @@ func (Build) Fields() []ent.Field {
 		field.Time("consumed_at").
 			Optional().
 			Nillable(),
+		field.String("image_path").
+			MaxLen(512).
+			Optional().
+			Nillable(),
+		field.String("image_mime").
+			MaxLen(128).
+			Optional().
+			Nillable(),
 	}
 }
 

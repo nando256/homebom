@@ -24,7 +24,7 @@
 </script>
 
 <template>
-  <Badge :variant="variant" :class="badgeClass">
+  <Badge :variant="variant" :class="['shrink-0 whitespace-nowrap', badgeClass]">
     {{ $t(`builds.status.${status}`) }}
   </Badge>
 </template>

@@ -14,6 +14,7 @@
   const { t } = useI18n();
 
   const loading = ref(false);
+  const selectedImage = ref<File | null>(null);
   const form = reactive({
     name: "",
     description: "",
@@ -22,7 +23,13 @@
   function reset() {
     form.name = "";
     form.description = "";
+    selectedImage.value = null;
     loading.value = false;
+  }
+
+  function onFileChange(e: Event) {
+    const input = e.target as HTMLInputElement;
+    selectedImage.value = input.files?.[0] ?? null;
   }
 
   async function create() {
@@ -42,8 +49,14 @@
       return;
     }
 
-    toast.success(t("builds.toast.created"));
     const createdId = data.id;
+    if (selectedImage.value) {
+      const { error: imgErr } = await api.builds.uploadImage(createdId, selectedImage.value);
+      if (imgErr) {
+        toast.error(t("builds.toast.image_upload_failed"));
+      }
+    }
+    toast.success(t("builds.toast.created"));
     reset();
     closeDialog(DialogID.CreateBuild);
     emit("created", createdId);
@@ -62,6 +75,15 @@
         required
       />
       <FormTextArea v-model="form.description" :label="$t('builds.fields.description')" :max-length="2500" />
+      <div class="flex flex-col gap-1.5">
+        <label class="text-sm font-medium">{{ $t("builds.fields.image") }}</label>
+        <input
+          type="file"
+          accept="image/*"
+          class="text-sm file:mr-3 file:rounded-md file:border-0 file:bg-primary file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-primary-foreground hover:file:bg-primary/90"
+          @change="onFileChange"
+        />
+      </div>
       <div class="mt-2 flex justify-end">
         <Button type="submit" :loading="loading">{{ $t("global.create") }}</Button>
       </div>

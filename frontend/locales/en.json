@@ -957,6 +957,7 @@
         "field_selector": "Field Selector",
         "field_value": "Field Value",
         "first": "First",
+        "image": "Image",
         "include_archive": "Include Archived Items",
         "insured": "Insured",
         "invalid_asset_id": "Invalid Asset ID",
@@ -1562,7 +1563,9 @@
             "parts_count": "Parts",
             "buildable": "Buildable",
             "shortage": "Shortage",
-            "consumed_at": "Stock Consumed At"
+            "consumed_at": "Stock Consumed At",
+            "image": "Image",
+            "stock_status": "Stock Status"
         },
         "bom": {
             "title": "Bill of Materials (BOM)",
@@ -1590,7 +1593,10 @@
             "release": "Release Stock",
             "delete": "Delete Build",
             "delete_restore": "Delete & Restore Stock",
-            "delete_keep": "Delete Only"
+            "delete_keep": "Delete Only",
+            "upload_image": "Upload Image",
+            "change_image": "Change Image",
+            "delete_image": "Delete Image"
         },
         "confirm": {
             "save_with_shortage": "One or more parts exceed the currently available stock (inventory registration may be pending). Save this build anyway?",
@@ -1623,7 +1629,11 @@
             "released": "Stock released back to inventory",
             "release_failed": "Failed to release stock",
             "duplicate_part": "This part is already in the BOM",
-            "select_part_first": "Please select a part to add"
+            "select_part_first": "Please select a part to add",
+            "image_uploaded": "Build image uploaded",
+            "image_upload_failed": "Failed to upload build image",
+            "image_deleted": "Build image deleted",
+            "image_delete_failed": "Failed to delete build image"
         }
     },
     "purchases": {

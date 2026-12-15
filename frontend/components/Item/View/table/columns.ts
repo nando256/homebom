@@ -8,6 +8,7 @@ import type { EntitySummary } from "~/lib/api/types/data-contracts";
 
 import Currency from "~/components/global/Currency.vue";
 import DateTime from "~/components/global/DateTime.vue";
+import { useUserApi } from "~~/composables/use-api";
 import { cn } from "~/lib/utils";
 
 function resolveOrderUrl(item: Pick<EntitySummary, "purchaseUrl" | "purchaseFrom">): string | null {
@@ -38,6 +39,7 @@ export function makeColumns({
   refresh?: () => void;
   disableSort?: boolean;
 }): ColumnDef<EntitySummary>[] {
+  const api = useUserApi();
   const sortable = (column: Column<EntitySummary, unknown>, key: string) => {
     const sortState = column.getIsSorted(); // 'asc' | 'desc' | false
     if (!sortState) {
@@ -77,6 +79,22 @@ export function makeColumns({
           ariaLabel: t("components.item.view.selectable.select_row"),
         }),
       enableHiding: false,
+    },
+    {
+      id: "image",
+      header: () => h("span", { class: "text-sm" }, t("items.image")),
+      cell: ({ row }) => {
+        const item = row.original as EntitySummary;
+        const src = item.imageId
+          ? api.authURL(`/entities/${item.id}/attachments/${item.thumbnailId || item.imageId}`)
+          : "/no-image.jpg";
+        return h("img", {
+          src,
+          alt: item.name,
+          loading: "lazy",
+          class: "size-10 rounded object-cover bg-muted shrink-0",
+        });
+      },
     },
     {
       id: "assetId",

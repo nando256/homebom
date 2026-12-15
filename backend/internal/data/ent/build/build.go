@@ -32,6 +32,10 @@ const (
 	FieldStockConsumed = "stock_consumed"
 	// FieldConsumedAt holds the string denoting the consumed_at field in the database.
 	FieldConsumedAt = "consumed_at"
+	// FieldImagePath holds the string denoting the image_path field in the database.
+	FieldImagePath = "image_path"
+	// FieldImageMime holds the string denoting the image_mime field in the database.
+	FieldImageMime = "image_mime"
 	// EdgeGroup holds the string denoting the group edge name in mutations.
 	EdgeGroup = "group"
 	// EdgeBuildItems holds the string denoting the build_items edge name in mutations.
@@ -65,6 +69,8 @@ var Columns = []string{
 	FieldStatus,
 	FieldStockConsumed,
 	FieldConsumedAt,
+	FieldImagePath,
+	FieldImageMime,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -90,6 +96,10 @@ var (
 	DescriptionValidator func(string) error
 	// DefaultStockConsumed holds the default value on creation for the "stock_consumed" field.
 	DefaultStockConsumed bool
+	// ImagePathValidator is a validator for the "image_path" field. It is called by the builders before save.
+	ImagePathValidator func(string) error
+	// ImageMimeValidator is a validator for the "image_mime" field. It is called by the builders before save.
+	ImageMimeValidator func(string) error
 	// DefaultID holds the default value on creation for the "id" field.
 	DefaultID func() uuid.UUID
 )
@@ -167,6 +177,16 @@ func ByStockConsumed(opts ...sql.OrderTermOption) OrderOption {
 // ByConsumedAt orders the results by the consumed_at field.
 func ByConsumedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldConsumedAt, opts...).ToFunc()
+}
+
+// ByImagePath orders the results by the image_path field.
+func ByImagePath(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldImagePath, opts...).ToFunc()
+}
+
+// ByImageMime orders the results by the image_mime field.
+func ByImageMime(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldImageMime, opts...).ToFunc()
 }
 
 // ByGroupField orders the results by group field.

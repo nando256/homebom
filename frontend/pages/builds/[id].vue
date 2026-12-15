@@ -54,6 +54,8 @@
 
   const saving = ref(false);
   const acting = ref(false);
+  const uploadingImage = ref(false);
+  const imageInputRef = ref<HTMLInputElement | null>(null);
 
   const form = reactive({
     name: "",
@@ -93,6 +95,41 @@
   });
 
   const isConsumed = computed(() => Boolean(build.value?.stockConsumed));
+
+  const buildImageUrl = computed(() => {
+    if (!build.value?.hasImage) return "/no-image.jpg";
+    const ver = build.value.imageUpdatedAt ? `?v=${encodeURIComponent(String(build.value.imageUpdatedAt))}` : "";
+    return api.authURL(`/builds/${build.value.id}/image${ver}`);
+  });
+
+  async function onImageSelected(e: Event) {
+    const input = e.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file || !build.value) return;
+    uploadingImage.value = true;
+    const { data, error } = await api.builds.uploadImage(build.value.id, file);
+    uploadingImage.value = false;
+    input.value = "";
+    if (error || !data) {
+      toast.error(t("builds.toast.image_upload_failed"));
+      return;
+    }
+    build.value = data;
+    toast.success(t("builds.toast.image_uploaded"));
+  }
+
+  async function deleteBuildImage() {
+    if (!build.value?.hasImage) return;
+    uploadingImage.value = true;
+    const { data, error } = await api.builds.deleteImage(build.value.id);
+    uploadingImage.value = false;
+    if (error || !data) {
+      toast.error(t("builds.toast.image_delete_failed"));
+      return;
+    }
+    build.value = data;
+    toast.success(t("builds.toast.image_deleted"));
+  }
 
   // Computed live BOM totals based on edited quantities
   const computedItems = computed(() => {
@@ -370,22 +407,53 @@
         </div>
       </CardHeader>
       <CardContent class="space-y-4">
-        <div class="grid gap-4 md:grid-cols-3">
-          <FormTextField v-model="form.name" :label="$t('builds.fields.name')" :max-length="255" :min-length="1" />
-          <div class="flex flex-col gap-1.5">
-            <Label>{{ $t("builds.fields.status") }}</Label>
-            <Select v-model="form.status" :disabled="isConsumed">
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="draft">{{ $t("builds.status.draft") }}</SelectItem>
-                <SelectItem value="built">{{ $t("builds.status.built") }}</SelectItem>
-                <SelectItem value="disassembled">{{ $t("builds.status.disassembled") }}</SelectItem>
-              </SelectContent>
-            </Select>
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-start">
+          <div class="flex shrink-0 flex-col items-start gap-2">
+            <img
+              :src="buildImageUrl"
+              :alt="build.name"
+              class="h-36 w-48 rounded-md border bg-muted object-cover"
+            />
+            <input ref="imageInputRef" type="file" accept="image/*" class="hidden" @change="onImageSelected" />
+            <div class="flex flex-wrap gap-2">
+              <Button
+                size="sm"
+                variant="outline"
+                :loading="uploadingImage"
+                @click="imageInputRef?.click()"
+              >
+                {{ build.hasImage ? $t("builds.actions.change_image") : $t("builds.actions.upload_image") }}
+              </Button>
+              <Button
+                v-if="build.hasImage"
+                size="sm"
+                variant="ghost"
+                class="text-destructive hover:text-destructive"
+                :disabled="uploadingImage"
+                @click="deleteBuildImage"
+              >
+                <MdiDelete class="size-4" />
+              </Button>
+            </div>
           </div>
-          <FormTextArea v-model="form.description" :label="$t('builds.fields.description')" :max-length="2500" />
+
+          <div class="grid flex-1 gap-4 md:grid-cols-3">
+            <FormTextField v-model="form.name" :label="$t('builds.fields.name')" :max-length="255" :min-length="1" />
+            <div class="flex flex-col gap-1.5">
+              <Label>{{ $t("builds.fields.status") }}</Label>
+              <Select v-model="form.status" :disabled="isConsumed">
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="draft">{{ $t("builds.status.draft") }}</SelectItem>
+                  <SelectItem value="built">{{ $t("builds.status.built") }}</SelectItem>
+                  <SelectItem value="disassembled">{{ $t("builds.status.disassembled") }}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <FormTextArea v-model="form.description" :label="$t('builds.fields.description')" :max-length="2500" />
+          </div>
         </div>
 
         <!-- Summary Metrics -->

@@ -1936,6 +1936,8 @@ export interface BuildSummary {
   hasShortage: boolean;
   shortageCount: number;
   buildableCount: number;
+  hasImage: boolean;
+  imageUpdatedAt?: string | null;
   createdAt: Date | string;
   updatedAt: Date | string;
 }

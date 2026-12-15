@@ -133,6 +133,46 @@ func (_u *BuildUpdate) ClearConsumedAt() *BuildUpdate {
 	return _u
 }
 
+// SetImagePath sets the "image_path" field.
+func (_u *BuildUpdate) SetImagePath(v string) *BuildUpdate {
+	_u.mutation.SetImagePath(v)
+	return _u
+}
+
+// SetNillableImagePath sets the "image_path" field if the given value is not nil.
+func (_u *BuildUpdate) SetNillableImagePath(v *string) *BuildUpdate {
+	if v != nil {
+		_u.SetImagePath(*v)
+	}
+	return _u
+}
+
+// ClearImagePath clears the value of the "image_path" field.
+func (_u *BuildUpdate) ClearImagePath() *BuildUpdate {
+	_u.mutation.ClearImagePath()
+	return _u
+}
+
+// SetImageMime sets the "image_mime" field.
+func (_u *BuildUpdate) SetImageMime(v string) *BuildUpdate {
+	_u.mutation.SetImageMime(v)
+	return _u
+}
+
+// SetNillableImageMime sets the "image_mime" field if the given value is not nil.
+func (_u *BuildUpdate) SetNillableImageMime(v *string) *BuildUpdate {
+	if v != nil {
+		_u.SetImageMime(*v)
+	}
+	return _u
+}
+
+// ClearImageMime clears the value of the "image_mime" field.
+func (_u *BuildUpdate) ClearImageMime() *BuildUpdate {
+	_u.mutation.ClearImageMime()
+	return _u
+}
+
 // SetGroup sets the "group" edge to the Group entity.
 func (_u *BuildUpdate) SetGroup(v *Group) *BuildUpdate {
 	return _u.SetGroupID(v.ID)
@@ -238,6 +278,16 @@ func (_u *BuildUpdate) check() error {
 			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "Build.status": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.ImagePath(); ok {
+		if err := build.ImagePathValidator(v); err != nil {
+			return &ValidationError{Name: "image_path", err: fmt.Errorf(`ent: validator failed for field "Build.image_path": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.ImageMime(); ok {
+		if err := build.ImageMimeValidator(v); err != nil {
+			return &ValidationError{Name: "image_mime", err: fmt.Errorf(`ent: validator failed for field "Build.image_mime": %w`, err)}
+		}
+	}
 	if _u.mutation.GroupCleared() && len(_u.mutation.GroupIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "Build.group"`)
 	}
@@ -279,6 +329,18 @@ func (_u *BuildUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.ConsumedAtCleared() {
 		_spec.ClearField(build.FieldConsumedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.ImagePath(); ok {
+		_spec.SetField(build.FieldImagePath, field.TypeString, value)
+	}
+	if _u.mutation.ImagePathCleared() {
+		_spec.ClearField(build.FieldImagePath, field.TypeString)
+	}
+	if value, ok := _u.mutation.ImageMime(); ok {
+		_spec.SetField(build.FieldImageMime, field.TypeString, value)
+	}
+	if _u.mutation.ImageMimeCleared() {
+		_spec.ClearField(build.FieldImageMime, field.TypeString)
 	}
 	if _u.mutation.GroupCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -476,6 +538,46 @@ func (_u *BuildUpdateOne) ClearConsumedAt() *BuildUpdateOne {
 	return _u
 }
 
+// SetImagePath sets the "image_path" field.
+func (_u *BuildUpdateOne) SetImagePath(v string) *BuildUpdateOne {
+	_u.mutation.SetImagePath(v)
+	return _u
+}
+
+// SetNillableImagePath sets the "image_path" field if the given value is not nil.
+func (_u *BuildUpdateOne) SetNillableImagePath(v *string) *BuildUpdateOne {
+	if v != nil {
+		_u.SetImagePath(*v)
+	}
+	return _u
+}
+
+// ClearImagePath clears the value of the "image_path" field.
+func (_u *BuildUpdateOne) ClearImagePath() *BuildUpdateOne {
+	_u.mutation.ClearImagePath()
+	return _u
+}
+
+// SetImageMime sets the "image_mime" field.
+func (_u *BuildUpdateOne) SetImageMime(v string) *BuildUpdateOne {
+	_u.mutation.SetImageMime(v)
+	return _u
+}
+
+// SetNillableImageMime sets the "image_mime" field if the given value is not nil.
+func (_u *BuildUpdateOne) SetNillableImageMime(v *string) *BuildUpdateOne {
+	if v != nil {
+		_u.SetImageMime(*v)
+	}
+	return _u
+}
+
+// ClearImageMime clears the value of the "image_mime" field.
+func (_u *BuildUpdateOne) ClearImageMime() *BuildUpdateOne {
+	_u.mutation.ClearImageMime()
+	return _u
+}
+
 // SetGroup sets the "group" edge to the Group entity.
 func (_u *BuildUpdateOne) SetGroup(v *Group) *BuildUpdateOne {
 	return _u.SetGroupID(v.ID)
@@ -594,6 +696,16 @@ func (_u *BuildUpdateOne) check() error {
 			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "Build.status": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.ImagePath(); ok {
+		if err := build.ImagePathValidator(v); err != nil {
+			return &ValidationError{Name: "image_path", err: fmt.Errorf(`ent: validator failed for field "Build.image_path": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.ImageMime(); ok {
+		if err := build.ImageMimeValidator(v); err != nil {
+			return &ValidationError{Name: "image_mime", err: fmt.Errorf(`ent: validator failed for field "Build.image_mime": %w`, err)}
+		}
+	}
 	if _u.mutation.GroupCleared() && len(_u.mutation.GroupIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "Build.group"`)
 	}
@@ -652,6 +764,18 @@ func (_u *BuildUpdateOne) sqlSave(ctx context.Context) (_node *Build, err error)
 	}
 	if _u.mutation.ConsumedAtCleared() {
 		_spec.ClearField(build.FieldConsumedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.ImagePath(); ok {
+		_spec.SetField(build.FieldImagePath, field.TypeString, value)
+	}
+	if _u.mutation.ImagePathCleared() {
+		_spec.ClearField(build.FieldImagePath, field.TypeString)
+	}
+	if value, ok := _u.mutation.ImageMime(); ok {
+		_spec.SetField(build.FieldImageMime, field.TypeString, value)
+	}
+	if _u.mutation.ImageMimeCleared() {
+		_spec.ClearField(build.FieldImageMime, field.TypeString)
 	}
 	if _u.mutation.GroupCleared() {
 		edge := &sqlgraph.EdgeSpec{

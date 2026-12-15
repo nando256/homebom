@@ -35,6 +35,10 @@ type Build struct {
 	StockConsumed bool `json:"stock_consumed,omitempty"`
 	// ConsumedAt holds the value of the "consumed_at" field.
 	ConsumedAt *time.Time `json:"consumed_at,omitempty"`
+	// ImagePath holds the value of the "image_path" field.
+	ImagePath *string `json:"image_path,omitempty"`
+	// ImageMime holds the value of the "image_mime" field.
+	ImageMime *string `json:"image_mime,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the BuildQuery when eager-loading is set.
 	Edges        BuildEdges `json:"edges"`
@@ -79,7 +83,7 @@ func (*Build) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case build.FieldStockConsumed:
 			values[i] = new(sql.NullBool)
-		case build.FieldName, build.FieldDescription, build.FieldStatus:
+		case build.FieldName, build.FieldDescription, build.FieldStatus, build.FieldImagePath, build.FieldImageMime:
 			values[i] = new(sql.NullString)
 		case build.FieldCreatedAt, build.FieldUpdatedAt, build.FieldConsumedAt:
 			values[i] = new(sql.NullTime)
@@ -155,6 +159,20 @@ func (_m *Build) assignValues(columns []string, values []any) error {
 				_m.ConsumedAt = new(time.Time)
 				*_m.ConsumedAt = value.Time
 			}
+		case build.FieldImagePath:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field image_path", values[i])
+			} else if value.Valid {
+				_m.ImagePath = new(string)
+				*_m.ImagePath = value.String
+			}
+		case build.FieldImageMime:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field image_mime", values[i])
+			} else if value.Valid {
+				_m.ImageMime = new(string)
+				*_m.ImageMime = value.String
+			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -225,6 +243,16 @@ func (_m *Build) String() string {
 	if v := _m.ConsumedAt; v != nil {
 		builder.WriteString("consumed_at=")
 		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.ImagePath; v != nil {
+		builder.WriteString("image_path=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.ImageMime; v != nil {
+		builder.WriteString("image_mime=")
+		builder.WriteString(*v)
 	}
 	builder.WriteByte(')')
 	return builder.String()

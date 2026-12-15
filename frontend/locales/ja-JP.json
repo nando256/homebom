@@ -265,6 +265,7 @@
         },
         "github": "GitHub プロジェクト",
         "insured": "保険適用",
+        "image": "画像",
         "items": "アイテム",
         "join_discord": "Discordサーバーへの参加",
         "loading": "読込中…",
@@ -347,6 +348,7 @@
         "field_selector": "カスタム値で絞り込む",
         "field_value": "フィールド値",
         "first": "最初の",
+        "image": "画像",
         "include_archive": "「現在は使用していない」にチェックを入れた項目を検索に含める",
         "insured": "保険適用",
         "invalid_asset_id": "このAsset IDは無効です",
@@ -723,7 +725,9 @@
             "parts_count": "構成パーツ数",
             "buildable": "制作可能数",
             "shortage": "在庫不足",
-            "consumed_at": "在庫消費日時"
+            "consumed_at": "在庫消費日時",
+            "image": "画像",
+            "stock_status": "在庫状況"
         },
         "bom": {
             "title": "部品構成表 (BOM)",
@@ -751,7 +755,10 @@
             "release": "在庫を戻す",
             "delete": "ビルドを削除",
             "delete_restore": "在庫を戻して削除",
-            "delete_keep": "在庫を戻さず削除"
+            "delete_keep": "在庫を戻さず削除",
+            "upload_image": "画像をアップロード",
+            "change_image": "画像を変更",
+            "delete_image": "画像を削除"
         },
         "confirm": {
             "save_with_shortage": "使用可能数を超えているパーツがあります（在庫登録が遅れている場合など）。このままビルドを登録・保存してもよろしいですか？",
@@ -784,7 +791,11 @@
             "released": "在庫を元に戻しました",
             "release_failed": "在庫の戻し処理に失敗しました",
             "duplicate_part": "このパーツは既にBOMに追加されています",
-            "select_part_first": "追加するパーツを選択してください"
+            "select_part_first": "追加するパーツを選択してください",
+            "image_uploaded": "ビルド画像をアップロードしました",
+            "image_upload_failed": "ビルド画像のアップロードに失敗しました",
+            "image_deleted": "ビルド画像を削除しました",
+            "image_delete_failed": "ビルド画像の削除に失敗しました"
         }
     },
     "purchases": {

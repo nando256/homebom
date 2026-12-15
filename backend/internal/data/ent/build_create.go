@@ -119,6 +119,34 @@ func (_c *BuildCreate) SetNillableConsumedAt(v *time.Time) *BuildCreate {
 	return _c
 }
 
+// SetImagePath sets the "image_path" field.
+func (_c *BuildCreate) SetImagePath(v string) *BuildCreate {
+	_c.mutation.SetImagePath(v)
+	return _c
+}
+
+// SetNillableImagePath sets the "image_path" field if the given value is not nil.
+func (_c *BuildCreate) SetNillableImagePath(v *string) *BuildCreate {
+	if v != nil {
+		_c.SetImagePath(*v)
+	}
+	return _c
+}
+
+// SetImageMime sets the "image_mime" field.
+func (_c *BuildCreate) SetImageMime(v string) *BuildCreate {
+	_c.mutation.SetImageMime(v)
+	return _c
+}
+
+// SetNillableImageMime sets the "image_mime" field if the given value is not nil.
+func (_c *BuildCreate) SetNillableImageMime(v *string) *BuildCreate {
+	if v != nil {
+		_c.SetImageMime(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *BuildCreate) SetID(v uuid.UUID) *BuildCreate {
 	_c.mutation.SetID(v)
@@ -245,6 +273,16 @@ func (_c *BuildCreate) check() error {
 	if _, ok := _c.mutation.StockConsumed(); !ok {
 		return &ValidationError{Name: "stock_consumed", err: errors.New(`ent: missing required field "Build.stock_consumed"`)}
 	}
+	if v, ok := _c.mutation.ImagePath(); ok {
+		if err := build.ImagePathValidator(v); err != nil {
+			return &ValidationError{Name: "image_path", err: fmt.Errorf(`ent: validator failed for field "Build.image_path": %w`, err)}
+		}
+	}
+	if v, ok := _c.mutation.ImageMime(); ok {
+		if err := build.ImageMimeValidator(v); err != nil {
+			return &ValidationError{Name: "image_mime", err: fmt.Errorf(`ent: validator failed for field "Build.image_mime": %w`, err)}
+		}
+	}
 	if len(_c.mutation.GroupIDs()) == 0 {
 		return &ValidationError{Name: "group", err: errors.New(`ent: missing required edge "Build.group"`)}
 	}
@@ -310,6 +348,14 @@ func (_c *BuildCreate) createSpec() (*Build, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.ConsumedAt(); ok {
 		_spec.SetField(build.FieldConsumedAt, field.TypeTime, value)
 		_node.ConsumedAt = &value
+	}
+	if value, ok := _c.mutation.ImagePath(); ok {
+		_spec.SetField(build.FieldImagePath, field.TypeString, value)
+		_node.ImagePath = &value
+	}
+	if value, ok := _c.mutation.ImageMime(); ok {
+		_spec.SetField(build.FieldImageMime, field.TypeString, value)
+		_node.ImageMime = &value
 	}
 	if nodes := _c.mutation.GroupIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
