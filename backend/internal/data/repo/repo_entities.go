@@ -834,23 +834,6 @@ func orderByLocation(gid uuid.UUID, desc bool) entity.OrderOption {
 	}
 }
 
-// orderByNullableField orders entities by a nullable column, placing NULLs last
-// in both directions and tie-breaking by lowercase entity name.
-func orderByNullableField(field string, desc bool) entity.OrderOption {
-	return func(s *sql.Selector) {
-		s.OrderExprFunc(func(b *sql.Builder) {
-			b.Ident(s.C(field))
-			if desc {
-				b.WriteString(" DESC")
-			}
-			b.WriteString(" NULLS LAST")
-		})
-		s.OrderExprFunc(func(b *sql.Builder) {
-			b.Ident(sql.Lower(s.C(entity.FieldName)))
-		})
-	}
-}
-
 // orderByOrderNumber orders entities by their purchase_entries.order_number,
 // placing entities without an order number last in both directions and
 // tie-breaking by lowercase entity name.
@@ -946,7 +929,12 @@ func applyEntityOrder(qb *ent.EntityQuery, gid uuid.UUID, q EntityQuery) (*ent.E
 		defaultDesc = true
 	case "purchaseDate":
 		desc := q.OrderDirection == "desc" || q.OrderDirection == ""
-		return qb.Order(orderByNullableField(entity.FieldPurchaseDate, desc)), entity.FieldPurchaseDate
+		aggFn := "MIN"
+		if desc {
+			aggFn = "MAX"
+		}
+		sub := fmt.Sprintf(`COALESCE((SELECT %s(pe.purchase_date) FROM purchase_entries pe WHERE pe.entity_id = entities.id AND pe.purchase_date IS NOT NULL), entities.purchase_date)`, aggFn)
+		return qb.Order(orderByPurchaseMetric(sub, desc)), entity.FieldPurchaseDate
 	case "purchaseFrom":
 		return qb.Order(orderByPurchaseFrom(q.OrderDirection == "desc")), entity.FieldPurchaseFrom
 	case "orderNumber":

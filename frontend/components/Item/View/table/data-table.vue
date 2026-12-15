@@ -55,16 +55,23 @@
     "purchasePrice",
   ];
 
-  const tableHeaders = computed(
-    () =>
-      tableHeadersData ??
-      props.columns
-        .filter(c => c.enableHiding !== false)
-        .map(c => ({
-          value: c.id!,
-          enabled: defaultVisible.includes(c.id ?? ""),
-        }))
-  );
+  const tableHeaders = computed(() => {
+    const allCols = props.columns.filter(c => c.enableHiding !== false).map(c => c.id!);
+    if (!tableHeadersData) {
+      return allCols.map(id => ({
+        value: id,
+        enabled: defaultVisible.includes(id),
+      }));
+    }
+    const existing = new Set(tableHeadersData.map(h => h.value));
+    const missing = allCols
+      .filter(id => !existing.has(id))
+      .map(id => ({
+        value: id,
+        enabled: defaultVisible.includes(id),
+      }));
+    return [...tableHeadersData, ...missing];
+  });
 
   const sorting = ref<SortingState>([]);
   const columnOrder = ref<string[]>([
