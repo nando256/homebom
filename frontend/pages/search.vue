@@ -545,7 +545,9 @@
                   <SelectItem value="unitPrice"> {{ $t("purchases.fields.unit_price") }} </SelectItem>
                   <SelectItem value="totalSpent"> {{ $t("purchases.fields.total") }} </SelectItem>
                   <SelectItem value="location"> {{ $t("items.location") }} </SelectItem>
-                  <SelectItem value="quantity"> {{ $t("items.quantity") }} </SelectItem>
+                  <SelectItem value="totalStock"> {{ $t("items.total_stock") }} </SelectItem>
+                  <SelectItem value="usedInBuilds"> {{ $t("items.used_in_builds") }} </SelectItem>
+                  <SelectItem value="quantity"> {{ $t("items.in_stock") }} </SelectItem>
                   <SelectItem value="insured"> {{ $t("items.insured") }} </SelectItem>
                   <SelectItem value="archived"> {{ $t("items.archived") }} </SelectItem>
                 </SelectContent>

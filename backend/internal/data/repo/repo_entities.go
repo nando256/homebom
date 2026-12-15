@@ -952,6 +952,12 @@ func applyEntityOrder(qb *ent.EntityQuery, gid uuid.UUID, q EntityQuery) (*ent.E
 		return qb.Order(orderByPurchaseMetric(sub, q.OrderDirection == "desc")), "total_spent"
 	case "assetId":
 		orderBy = entity.FieldAssetID
+	case "usedInBuilds":
+		sub := `COALESCE((SELECT SUM(bi.quantity) FROM build_items bi JOIN builds b ON b.id = bi.build_id WHERE bi.entity_id = entities.id AND b.stock_consumed = true), 0)`
+		return qb.Order(orderByPurchaseMetric(sub, q.OrderDirection == "desc")), "used_in_builds"
+	case "totalStock":
+		sub := `(entities.quantity + COALESCE((SELECT SUM(bi.quantity) FROM build_items bi JOIN builds b ON b.id = bi.build_id WHERE bi.entity_id = entities.id AND b.stock_consumed = true), 0))`
+		return qb.Order(orderByPurchaseMetric(sub, q.OrderDirection == "desc")), "total_stock"
 	case "quantity":
 		orderBy = entity.FieldQuantity
 	case "insured":
