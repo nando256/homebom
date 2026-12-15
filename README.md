@@ -23,13 +23,19 @@
 ### Running HomeBOM (`homebom` branch)
 
 ```bash
-git clone -b homebom https://github.com/nando256/homebox.git HomeBOM
+git clone -b homebom https://github.com/nando256/homebom.git HomeBOM
 cd HomeBOM
 docker compose build
 docker compose up -d
 ```
 
 > For production use, mount a persistent volume (e.g. `./data:/data`), set a random `HBOX_AUTH_API_KEY_PEPPER`, and set `HBOX_OPTIONS_ALLOW_REGISTRATION=true` for initial account creation.
+
+### HomeBOM Screenshots
+![HomeBOM Dashboard (Stock & Built Value)](.github/screenshots/homebom-dashboard.png)
+![HomeBOM Builds Card View](.github/screenshots/homebom-builds-card.png)
+![HomeBOM Build Detail & BOM](.github/screenshots/homebom-build-detail.png)
+![HomeBOM Search Table View](.github/screenshots/homebom-search-table.png)
 
 ---
 
