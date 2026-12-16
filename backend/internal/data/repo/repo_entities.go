@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"math"
+	"sort"
 	"strings"
 	"time"
 
@@ -78,6 +79,8 @@ type (
 		OnlyWithPhoto    bool    `json:"onlyWithPhoto"`
 		IncludeArchived  bool    `json:"includeArchived"`
 		FilterChildren   bool    `json:"filterChildren"` // when true, only return root entities (no parent)
+		PurchaseDateMode string  `json:"purchaseDateMode"`
+		SplitByPurchase  bool    `json:"splitByPurchase"`
 	}
 
 	DuplicateOptions struct {
@@ -179,13 +182,15 @@ type (
 		CreatedAt   time.Time `json:"createdAt"`
 		UpdatedAt   time.Time `json:"updatedAt"`
 
-		PurchasePrice float64    `json:"purchasePrice"`
-		PurchaseDate  types.Date `json:"purchaseDate"`
-		PurchaseFrom  string     `json:"purchaseFrom"`
-		OrderNumber   string     `json:"orderNumber,omitempty"`
-		PurchaseUrl   string     `json:"purchaseUrl,omitempty"`
-		UnitPrice     float64    `json:"unitPrice,omitempty"`
-		TotalSpent    float64    `json:"totalSpent,omitempty"`
+		PurchasePrice      float64    `json:"purchasePrice"`
+		PurchaseDate       types.Date `json:"purchaseDate"`
+		PurchaseFrom       string     `json:"purchaseFrom"`
+		OrderNumber        string     `json:"orderNumber,omitempty"`
+		PurchaseUrl        string     `json:"purchaseUrl,omitempty"`
+		UnitPrice          float64    `json:"unitPrice,omitempty"`
+		TotalSpent         float64    `json:"totalSpent,omitempty"`
+		PurchaseEntryID    *uuid.UUID `json:"purchaseEntryId,omitempty"`
+		OtherPurchaseDates []string   `json:"otherPurchaseDates,omitempty"`
 
 		// Edges
 		Parent *EntitySummary `json:"parent,omitempty" extensions:"x-nullable,x-omitempty"`
@@ -935,7 +940,9 @@ func applyEntityOrder(qb *ent.EntityQuery, gid uuid.UUID, q EntityQuery) (*ent.E
 	case "purchaseDate":
 		desc := q.OrderDirection == "desc" || q.OrderDirection == ""
 		aggFn := "MIN"
-		if desc {
+		if q.PurchaseDateMode == "oldest" {
+			aggFn = "MIN"
+		} else if q.PurchaseDateMode == "latest" || desc {
 			aggFn = "MAX"
 		}
 		sub := fmt.Sprintf(`COALESCE((SELECT %s(pe.purchase_date) FROM purchase_entries pe WHERE pe.entity_id = entities.id AND pe.purchase_date IS NOT NULL), entities.purchase_date)`, aggFn)
@@ -1132,7 +1139,7 @@ func (r *EntityRepository) QueryByGroup(ctx context.Context, gid uuid.UUID, q En
 			aq.WithThumbnail()
 		})
 
-	if q.Page != -1 || q.PageSize != -1 {
+	if !q.SplitByPurchase && (q.Page != -1 || q.PageSize != -1) {
 		qb = qb.
 			Offset(calculateOffset(q.Page, q.PageSize)).
 			Limit(q.PageSize)
@@ -1166,13 +1173,38 @@ func (r *EntityRepository) QueryByGroup(ctx context.Context, gid uuid.UUID, q En
 		}
 		childSpan.End()
 	} else if len(entities) > 0 {
-		if err := r.enrichEntitiesPurchaseSummary(ctx, entities); err != nil {
-			recordSpanError(span, err)
-			return PaginationResult[EntitySummary]{}, err
+		if q.SplitByPurchase {
+			expanded, expErr := r.expandEntitiesByPurchase(ctx, entities, q.OrderBy, q.OrderDirection)
+			if expErr != nil {
+				recordSpanError(span, expErr)
+				return PaginationResult[EntitySummary]{}, expErr
+			}
+			count = len(expanded)
+			if q.Page != -1 || q.PageSize != -1 {
+				offset := calculateOffset(q.Page, q.PageSize)
+				if offset >= len(expanded) {
+					entities = []EntitySummary{}
+				} else {
+					end := offset + q.PageSize
+					if q.PageSize <= 0 || end > len(expanded) {
+						end = len(expanded)
+					}
+					entities = expanded[offset:end]
+				}
+			} else {
+				entities = expanded
+			}
+		} else {
+			if err := r.enrichEntitiesPurchaseSummary(ctx, entities, q.PurchaseDateMode); err != nil {
+				recordSpanError(span, err)
+				return PaginationResult[EntitySummary]{}, err
+			}
 		}
-		if err := r.enrichEntitiesBuildUsage(ctx, gid, entities); err != nil {
-			recordSpanError(span, err)
-			return PaginationResult[EntitySummary]{}, err
+		if len(entities) > 0 {
+			if err := r.enrichEntitiesBuildUsage(ctx, gid, entities); err != nil {
+				recordSpanError(span, err)
+				return PaginationResult[EntitySummary]{}, err
+			}
 		}
 	}
 
@@ -1189,7 +1221,27 @@ func (r *EntityRepository) QueryByGroup(ctx context.Context, gid uuid.UUID, q En
 	}, nil
 }
 
-func (r *EntityRepository) enrichEntitiesPurchaseSummary(ctx context.Context, entities []EntitySummary) error {
+func collectOtherPurchaseDates(entries []PurchaseEntryOut, excludeDate string) []string {
+	seen := make(map[string]struct{})
+	var others []string
+	for _, pe := range entries {
+		if pe.PurchaseDate == nil || pe.PurchaseDate.IsZero() {
+			continue
+		}
+		d := pe.PurchaseDate.UTC().Format("2006-01-02")
+		if d == excludeDate {
+			continue
+		}
+		if _, ok := seen[d]; ok {
+			continue
+		}
+		seen[d] = struct{}{}
+		others = append(others, d)
+	}
+	return others
+}
+
+func (r *EntityRepository) enrichEntitiesPurchaseSummary(ctx context.Context, entities []EntitySummary, purchaseDateMode string) error {
 	ids := lo.Map(entities, func(e EntitySummary, _ int) uuid.UUID { return e.ID })
 	entries, err := r.db.PurchaseEntry.Query().
 		Where(purchaseentry.EntityIDIn(ids...)).
@@ -1203,6 +1255,8 @@ func (r *EntityRepository) enrichEntitiesPurchaseSummary(ctx context.Context, en
 		byEntity[pe.EntityID] = append(byEntity[pe.EntityID], pe)
 	}
 
+	useOldest := strings.EqualFold(purchaseDateMode, "oldest")
+
 	for i := range entities {
 		entEntries := byEntity[entities[i].ID]
 		if len(entEntries) == 0 {
@@ -1215,13 +1269,44 @@ func (r *EntityRepository) enrichEntitiesPurchaseSummary(ctx context.Context, en
 
 		resp := buildPurchaseEntriesResponse(entities[i].ID, entEntries)
 		entities[i].TotalSpent = resp.TotalSpent
-		if len(resp.Entries) > 0 {
-			entities[i].UnitPrice = resp.Entries[0].UnitPrice
-		} else {
+		if len(resp.Entries) == 0 {
 			entities[i].UnitPrice = entities[i].PurchasePrice
+			continue
 		}
 
-		for _, pe := range resp.Entries {
+		ordered := resp.Entries
+		if useOldest {
+			ordered = make([]PurchaseEntryOut, len(resp.Entries))
+			for j := range resp.Entries {
+				ordered[j] = resp.Entries[len(resp.Entries)-1-j]
+			}
+			// Prefer oldest entry that has a purchase date if any exist
+			for j, pe := range ordered {
+				if pe.PurchaseDate != nil && !pe.PurchaseDate.IsZero() {
+					if j > 0 {
+						picked := ordered[j]
+						copy(ordered[1:j+1], ordered[0:j])
+						ordered[0] = picked
+					}
+					break
+				}
+			}
+		}
+
+		primary := ordered[0]
+		entities[i].UnitPrice = primary.UnitPrice
+		if primary.OrderNumber != "" {
+			entities[i].OrderNumber = primary.OrderNumber
+			entities[i].PurchaseUrl = primary.PurchaseURL
+		}
+		if primary.PurchaseFrom != "" {
+			entities[i].PurchaseFrom = primary.PurchaseFrom
+		}
+		if primary.PurchaseDate != nil && !primary.PurchaseDate.IsZero() {
+			entities[i].PurchaseDate = types.DateFromDBTime(*primary.PurchaseDate)
+		}
+
+		for _, pe := range ordered {
 			if entities[i].OrderNumber == "" && pe.OrderNumber != "" {
 				entities[i].OrderNumber = pe.OrderNumber
 				if pe.PurchaseURL != "" {
@@ -1238,9 +1323,140 @@ func (r *EntityRepository) enrichEntitiesPurchaseSummary(ctx context.Context, en
 				entities[i].PurchaseDate = types.DateFromDBTime(*pe.PurchaseDate)
 			}
 		}
+
+		selectedDate := ""
+		if !entities[i].PurchaseDate.Time().IsZero() {
+			selectedDate = entities[i].PurchaseDate.Time().UTC().Format("2006-01-02")
+		}
+		entities[i].OtherPurchaseDates = collectOtherPurchaseDates(resp.Entries, selectedDate)
 	}
 
 	return nil
+}
+
+func (r *EntityRepository) expandEntitiesByPurchase(ctx context.Context, entities []EntitySummary, orderBy, orderDirection string) ([]EntitySummary, error) {
+	ids := lo.Map(entities, func(e EntitySummary, _ int) uuid.UUID { return e.ID })
+	entries, err := r.db.PurchaseEntry.Query().
+		Where(purchaseentry.EntityIDIn(ids...)).
+		All(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	byEntity := make(map[uuid.UUID][]*ent.PurchaseEntry)
+	for _, pe := range entries {
+		byEntity[pe.EntityID] = append(byEntity[pe.EntityID], pe)
+	}
+
+	out := make([]EntitySummary, 0, len(entities))
+	for _, base := range entities {
+		entEntries := byEntity[base.ID]
+		if len(entEntries) == 0 {
+			row := base
+			row.UnitPrice = row.PurchasePrice
+			if row.PurchasePrice > 0 && row.Quantity > 0 {
+				row.TotalSpent = math.Round(row.PurchasePrice*row.Quantity*100) / 100
+			}
+			out = append(out, row)
+			continue
+		}
+
+		resp := buildPurchaseEntriesResponse(base.ID, entEntries)
+		for _, pe := range resp.Entries {
+			row := base
+			peID := pe.ID
+			row.PurchaseEntryID = &peID
+			row.PurchaseFrom = pe.PurchaseFrom
+			row.OrderNumber = pe.OrderNumber
+			row.PurchaseUrl = pe.PurchaseURL
+			row.UnitPrice = pe.UnitPrice
+			row.TotalSpent = pe.TotalPrice
+			rowDate := ""
+			if pe.PurchaseDate != nil && !pe.PurchaseDate.IsZero() {
+				row.PurchaseDate = types.DateFromDBTime(*pe.PurchaseDate)
+				rowDate = pe.PurchaseDate.UTC().Format("2006-01-02")
+			} else {
+				row.PurchaseDate = types.Date{}
+			}
+			row.OtherPurchaseDates = collectOtherPurchaseDates(resp.Entries, rowDate)
+			out = append(out, row)
+		}
+	}
+
+	desc := orderDirection == "desc"
+	switch orderBy {
+	case "purchaseDate":
+		if orderDirection == "" {
+			desc = true
+		}
+		sort.SliceStable(out, func(i, j int) bool {
+			di := out[i].PurchaseDate.Time()
+			dj := out[j].PurchaseDate.Time()
+			zi, zj := di.IsZero(), dj.IsZero()
+			if zi != zj {
+				return !zi
+			}
+			if !zi && !di.Equal(dj) {
+				if desc {
+					return di.After(dj)
+				}
+				return di.Before(dj)
+			}
+			return strings.ToLower(out[i].Name) < strings.ToLower(out[j].Name)
+		})
+	case "purchaseFrom":
+		sort.SliceStable(out, func(i, j int) bool {
+			vi := strings.ToLower(strings.TrimSpace(out[i].PurchaseFrom))
+			vj := strings.ToLower(strings.TrimSpace(out[j].PurchaseFrom))
+			if (vi == "") != (vj == "") {
+				return vi != ""
+			}
+			if vi != vj {
+				if desc {
+					return vi > vj
+				}
+				return vi < vj
+			}
+			return strings.ToLower(out[i].Name) < strings.ToLower(out[j].Name)
+		})
+	case "orderNumber":
+		sort.SliceStable(out, func(i, j int) bool {
+			vi := strings.TrimSpace(out[i].OrderNumber)
+			vj := strings.TrimSpace(out[j].OrderNumber)
+			if (vi == "") != (vj == "") {
+				return vi != ""
+			}
+			if vi != vj {
+				if desc {
+					return vi > vj
+				}
+				return vi < vj
+			}
+			return strings.ToLower(out[i].Name) < strings.ToLower(out[j].Name)
+		})
+	case "unitPrice":
+		sort.SliceStable(out, func(i, j int) bool {
+			if out[i].UnitPrice != out[j].UnitPrice {
+				if desc {
+					return out[i].UnitPrice > out[j].UnitPrice
+				}
+				return out[i].UnitPrice < out[j].UnitPrice
+			}
+			return strings.ToLower(out[i].Name) < strings.ToLower(out[j].Name)
+		})
+	case "totalSpent":
+		sort.SliceStable(out, func(i, j int) bool {
+			if out[i].TotalSpent != out[j].TotalSpent {
+				if desc {
+					return out[i].TotalSpent > out[j].TotalSpent
+				}
+				return out[i].TotalSpent < out[j].TotalSpent
+			}
+			return strings.ToLower(out[i].Name) < strings.ToLower(out[j].Name)
+		})
+	}
+
+	return out, nil
 }
 
 func (r *EntityRepository) enrichEntitiesBuildUsage(ctx context.Context, gid uuid.UUID, entities []EntitySummary) error {

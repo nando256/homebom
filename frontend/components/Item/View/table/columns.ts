@@ -220,12 +220,22 @@ export function makeColumns({
           },
           () => sortable(column, "purchases.fields.date")
         ),
-      cell: ({ row }) =>
-        h(
-          "div",
-          { class: "text-center text-sm" },
-          h(DateTime, { date: row.getValue("purchaseDate") as Date, format: "short", datetimeType: "date" })
-        ),
+      cell: ({ row }) => {
+        const item = row.original as EntitySummary;
+        const children = [
+          h(DateTime, { date: row.getValue("purchaseDate") as Date, format: "short", datetimeType: "date" }),
+        ];
+        if (item.otherPurchaseDates && item.otherPurchaseDates.length > 0) {
+          children.push(
+            h(
+              "div",
+              { class: "text-xs text-muted-foreground mt-0.5" },
+              `${t("items.other_purchase_dates")}: ${item.otherPurchaseDates.join(", ")}`
+            )
+          );
+        }
+        return h("div", { class: "text-center text-sm" }, children);
+      },
     },
     {
       id: "purchaseFrom",

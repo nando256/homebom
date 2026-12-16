@@ -1032,8 +1032,10 @@ export interface EntitySummary {
   name: string;
   /** Edges */
   orderNumber?: string;
+  otherPurchaseDates?: string[];
   parent?: EntitySummary | null;
   purchaseDate?: Date | string;
+  purchaseEntryId?: string;
   purchaseFrom?: string;
   purchasePrice: number;
   purchaseUrl?: string;

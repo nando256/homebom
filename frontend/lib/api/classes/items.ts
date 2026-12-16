@@ -37,6 +37,8 @@ export type ItemsQuery = {
   onlyWithPhoto?: boolean;
   q?: string;
   fields?: string[];
+  purchaseDateMode?: "latest" | "oldest";
+  splitByPurchase?: boolean;
 };
 
 export type LocationsQuery = {

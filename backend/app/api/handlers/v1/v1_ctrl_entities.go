@@ -94,6 +94,8 @@ func (ctrl *V1Controller) HandleEntitiesGetAll() errchain.HandlerFunc {
 			Fields:           filterFieldItems(params["fields"]),
 			OrderBy:          params.Get("orderBy"),
 			OrderDirection:   params.Get("orderDirection"),
+			PurchaseDateMode: params.Get("purchaseDateMode"),
+			SplitByPurchase:  queryBool(params.Get("splitByPurchase")),
 		}
 
 		// Parse isLocation filter: "true" = locations only, "false" = items only, absent = default (items only)

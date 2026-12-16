@@ -60,6 +60,18 @@
               {{ $t("items.in_stock") }}: {{ item.quantity }}
             </Badge>
           </div>
+          <div
+            v-if="validDate(item.purchaseDate) || (item.otherPurchaseDates && item.otherPurchaseDates.length > 0)"
+            class="mt-1 flex flex-col gap-0.5 text-xs text-muted-foreground"
+          >
+            <span v-if="validDate(item.purchaseDate)">
+              {{ $t("items.purchase_date") }}: {{ fmtDate(item.purchaseDate!, "short", "date") }}
+              <template v-if="item.purchaseFrom"> · {{ item.purchaseFrom }}</template>
+            </span>
+            <span v-if="item.otherPurchaseDates && item.otherPurchaseDates.length > 0">
+              {{ $t("items.other_purchase_dates") }}: {{ item.otherPurchaseDates.join(", ") }}
+            </span>
+          </div>
         </TooltipProvider>
         <Markdown class="mb-2 line-clamp-3 text-ellipsis" :source="item.description" />
         <div class="-mr-1 mt-auto flex flex-wrap justify-end gap-2">

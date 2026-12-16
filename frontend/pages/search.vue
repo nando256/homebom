@@ -88,6 +88,8 @@
   const matchAllTags = useOptionalRouteQuery("matchAllTags", false);
   const onlyWithoutPhoto = useOptionalRouteQuery("onlyWithoutPhoto", false);
   const onlyWithPhoto = useOptionalRouteQuery("onlyWithPhoto", false);
+  const useOldestPurchase = useOptionalRouteQuery("oldestPurchase", false);
+  const splitByPurchase = useOptionalRouteQuery("splitByPurchase", false);
   const orderBy = useOptionalRouteQuery("orderBy", "name");
   const orderDirection = useOptionalRouteQuery("orderDirection", "asc");
   const qLoc = useOptionalRouteQuery("loc", []);
@@ -254,6 +256,18 @@
     }
   });
 
+  watch(useOldestPurchase, (newV, oldV) => {
+    if (newV !== oldV) {
+      search();
+    }
+  });
+
+  watch(splitByPurchase, (newV, oldV) => {
+    if (newV !== oldV) {
+      search();
+    }
+  });
+
   watch(orderBy, (newV, oldV) => {
     if (newV !== oldV) {
       search();
@@ -313,6 +327,8 @@
       matchAllTags: matchAllTags.value,
       onlyWithoutPhoto: onlyWithoutPhoto.value,
       onlyWithPhoto: onlyWithPhoto.value,
+      oldestPurchase: useOldestPurchase.value,
+      splitByPurchase: splitByPurchase.value,
       orderBy: orderBy.value,
       orderDirection: orderDirection.value,
       page: page.value,
@@ -359,6 +375,8 @@
       pageSize: pageSize.value,
       orderBy: orderBy.value,
       orderDirection: orderDirection.value,
+      purchaseDateMode: useOldestPurchase.value ? "oldest" : "latest",
+      splitByPurchase: splitByPurchase.value,
       fields,
     });
 
@@ -523,6 +541,17 @@
               <Switch v-model="onlyWithPhoto" class="ml-auto" />
               <div class="grow" />
               <span class="text-right"> {{ $t("items.only_with_photo") }} </span>
+            </Label>
+            <Separator />
+            <Label class="flex cursor-pointer items-center">
+              <Switch v-model="splitByPurchase" class="ml-auto" />
+              <div class="grow" />
+              <span class="text-right"> {{ $t("items.split_by_purchase") }} </span>
+            </Label>
+            <Label class="flex cursor-pointer items-center" :class="{ 'opacity-50 pointer-events-none': splitByPurchase }">
+              <Switch v-model="useOldestPurchase" :disabled="splitByPurchase" class="ml-auto" />
+              <div class="grow" />
+              <span class="text-right"> {{ $t("items.use_oldest_purchase") }} </span>
             </Label>
             <Label class="flex cursor-pointer flex-col gap-2">
               <span class="text-right">
