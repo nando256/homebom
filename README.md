@@ -93,3 +93,7 @@ docker run -d \
 ## Credits
 - HomeBOM by [@nando256](https://github.com/nando256)
 - Based on [HomeBox](https://github.com/sysadminsmedia/homebox) (original project by [@hay-kot](https://github.com/hay-kot))
+
+## License
+This project is licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)** — see the [LICENSE](LICENSE) file for details.
+HomeBOM is a modified fork of [sysadminsmedia/homebox](https://github.com/sysadminsmedia/homebox) (modified starting December 2026 to add BOM/Build management, multi-purchase tracking, and search enhancements).
