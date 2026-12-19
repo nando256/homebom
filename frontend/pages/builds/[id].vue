@@ -102,6 +102,12 @@
     return api.authURL(`/builds/${build.value.id}/image${ver}`);
   });
 
+  function partImageUrl(item: BuildItemOut) {
+    return item.imageId
+      ? api.authURL(`/entities/${item.itemId}/attachments/${item.thumbnailId || item.imageId}`)
+      : "/no-image.jpg";
+  }
+
   async function onImageSelected(e: Event) {
     const input = e.target as HTMLInputElement;
     const file = input.files?.[0];
@@ -207,6 +213,8 @@
       unitPrice,
       lineTotal: qty * unitPrice,
       notes: newPartNotes.value.trim(),
+      imageId: selectedPart.value.imageId ?? undefined,
+      thumbnailId: selectedPart.value.thumbnailId ?? undefined,
     });
 
     selectedPart.value = null;
@@ -529,6 +537,7 @@
           <Table>
             <TableHeader>
               <TableRow>
+                <TableHead class="w-14">{{ $t("items.image") }}</TableHead>
                 <TableHead>{{ $t("builds.bom.part_name") }}</TableHead>
                 <TableHead class="w-28">{{ $t("builds.bom.required_qty") }}</TableHead>
                 <TableHead class="w-24">{{ $t("builds.bom.total_stock") }}</TableHead>
@@ -543,6 +552,16 @@
             </TableHeader>
             <TableBody>
               <TableRow v-for="(item, idx) in computedItems" :key="item.itemId">
+                <TableCell>
+                  <NuxtLink :to="`/item/${item.itemId}`" class="block w-10">
+                    <img
+                      :src="partImageUrl(item)"
+                      :alt="item.itemName"
+                      loading="lazy"
+                      class="size-10 rounded bg-muted object-cover"
+                    />
+                  </NuxtLink>
+                </TableCell>
                 <TableCell>
                   <NuxtLink :to="`/item/${item.itemId}`" class="font-medium text-primary hover:underline">
                     {{ item.itemName }}

@@ -1925,6 +1925,8 @@ export interface BuildItemOut {
   unitPrice: number;
   lineTotal: number;
   notes: string;
+  imageId?: string;
+  thumbnailId?: string;
 }
 
 export interface BuildSummary {

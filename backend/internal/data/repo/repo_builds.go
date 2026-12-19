@@ -14,6 +14,7 @@ import (
 	"github.com/samber/lo"
 	"github.com/sysadminsmedia/homebox/backend/internal/core/services/reporting/eventbus"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent"
+	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/attachment"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/build"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/builditem"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/entity"
@@ -60,9 +61,11 @@ type (
 		UsedInBuilds int       `json:"usedInBuilds"`
 		TotalStock   float64   `json:"totalStock"`
 		Shortage     float64   `json:"shortage"`
-		UnitPrice    float64   `json:"unitPrice"`
-		LineTotal    float64   `json:"lineTotal"`
-		Notes        string    `json:"notes"`
+		UnitPrice    float64    `json:"unitPrice"`
+		LineTotal    float64    `json:"lineTotal"`
+		Notes        string     `json:"notes"`
+		ImageID      *uuid.UUID `json:"imageId,omitempty"`
+		ThumbnailID  *uuid.UUID `json:"thumbnailId,omitempty"`
 	}
 
 	BuildSummary struct {
@@ -219,6 +222,8 @@ func mapBuildSummaryAndItems(b *ent.Build, usedMap map[uuid.UUID]int) (BuildSumm
 			modelNumber  string
 			available    float64
 			unitPrice    float64
+			imageID      *uuid.UUID
+			thumbnailID  *uuid.UUID
 		)
 		if bi.Edges.Entity != nil {
 			itemName = bi.Edges.Entity.Name
@@ -226,6 +231,16 @@ func mapBuildSummaryAndItems(b *ent.Build, usedMap map[uuid.UUID]int) (BuildSumm
 			modelNumber = bi.Edges.Entity.ModelNumber
 			available = bi.Edges.Entity.Quantity
 			unitPrice = bi.Edges.Entity.PurchasePrice
+			if a, ok := lo.Find(bi.Edges.Entity.Edges.Attachments, func(a *ent.Attachment) bool {
+				return a.Primary && a.Type == attachment.TypePhoto
+			}); ok {
+				id := a.ID
+				imageID = &id
+				if a.Edges.Thumbnail != nil && a.Edges.Thumbnail.ID != uuid.Nil {
+					tid := a.Edges.Thumbnail.ID
+					thumbnailID = &tid
+				}
+			}
 		}
 
 		usedInBuilds := usedMap[bi.EntityID]
@@ -264,6 +279,8 @@ func mapBuildSummaryAndItems(b *ent.Build, usedMap map[uuid.UUID]int) (BuildSumm
 			UnitPrice:    unitPrice,
 			LineTotal:    lineTotal,
 			Notes:        bi.Notes,
+			ImageID:      imageID,
+			ThumbnailID:  thumbnailID,
 		})
 	}
 
@@ -329,7 +346,12 @@ func (r *BuildRepository) GetOne(ctx context.Context, gid, id uuid.UUID) (BuildO
 	b, err := r.db.Build.Query().
 		Where(build.ID(id), build.GroupID(gid)).
 		WithBuildItems(func(q *ent.BuildItemQuery) {
-			q.WithEntity().Order(ent.Asc(builditem.FieldCreatedAt))
+			q.WithEntity(func(eq *ent.EntityQuery) {
+				eq.WithAttachments(func(aq *ent.AttachmentQuery) {
+					aq.Where(attachment.Primary(true))
+					aq.WithThumbnail()
+				})
+			}).Order(ent.Asc(builditem.FieldCreatedAt))
 		}).
 		Only(ctx)
 	if err != nil {
