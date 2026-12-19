@@ -63,6 +63,7 @@ type meiliDocument struct {
 	Manufacturer string            `json:"manufacturer"`
 	Notes        string            `json:"notes"`
 	PurchaseFrom string            `json:"purchase_from"`
+	OrderNumbers []string          `json:"order_numbers"`
 	Tags         []string          `json:"tags"`
 	Fields       []meiliField      `json:"fields"`
 	FieldFacets  map[string]string `json:"field_facets"`
@@ -359,7 +360,7 @@ func (e *MeilisearchEngine) ensureIndex(ctx context.Context, uid string) error {
 	task, err = e.index.UpdateSettingsWithContext(ctx, &meilisearch.Settings{
 		SearchableAttributes: []string{
 			"name", "description", "serial_number", "model_number",
-			"manufacturer", "notes", "purchase_from", "tags", "fields.value",
+			"manufacturer", "notes", "purchase_from", "order_numbers", "tags", "fields.value",
 		},
 		// group_id scopes every query; tags and the per-field facets under
 		// field_facets.* are faceted for the tag/field filter UI. Marking the
@@ -427,6 +428,7 @@ func (e *MeilisearchEngine) reindex(ctx context.Context, gid *uuid.UUID) error {
 			WithGroup().
 			WithTag().
 			WithFields().
+			WithPurchaseEntries().
 			All(ctx)
 		if err != nil {
 			return fmt.Errorf("meilisearch reindex: loading entities: %w", err)
@@ -551,12 +553,18 @@ func buildMeiliDocument(e *ent.Entity) meiliDocument {
 		Notes:        e.Notes,
 		PurchaseFrom: e.PurchaseFrom,
 		// empty slices/maps (not nil) so documents serialize as []/{} not null
-		Tags:        []string{},
-		Fields:      []meiliField{},
-		FieldFacets: map[string]string{},
+		OrderNumbers: []string{},
+		Tags:         []string{},
+		Fields:       []meiliField{},
+		FieldFacets:  map[string]string{},
 	}
 	if e.Edges.Group != nil {
 		doc.GroupID = e.Edges.Group.ID.String()
+	}
+	for _, pe := range e.Edges.PurchaseEntries {
+		if pe.OrderNumber != "" {
+			doc.OrderNumbers = append(doc.OrderNumbers, pe.OrderNumber)
+		}
 	}
 	for _, t := range e.Edges.Tag {
 		doc.Tags = append(doc.Tags, t.Name)

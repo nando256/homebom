@@ -15,6 +15,7 @@ import (
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/entity"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/entityfield"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/predicate"
+	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/purchaseentry"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/tag"
 	"github.com/sysadminsmedia/homebox/backend/pkgs/textutils"
 )
@@ -73,15 +74,16 @@ func (e *DatabaseEngine) Predicate(ctx context.Context, _ uuid.UUID, query strin
 
 	tokenPreds := make([]predicate.Entity, 0, len(tokens))
 	for _, token := range tokens {
-		fieldPreds := make([]predicate.Entity, 0, len(entityColumns)+2)
+		fieldPreds := make([]predicate.Entity, 0, len(entityColumns)+3)
 		for _, col := range entityColumns {
 			fieldPreds = append(fieldPreds, predicate.Entity(match(col, token)))
 		}
 		fieldPreds = append(fieldPreds,
-			// Tag names and custom field values are searchable too
+			// Tag names, custom field values, and purchase order numbers are searchable too
 			// (requested in #1509 and #1380).
 			entity.HasTagWith(predicate.Tag(match(tag.FieldName, token))),
 			entity.HasFieldsWith(predicate.EntityField(match(entityfield.FieldTextValue, token))),
+			entity.HasPurchaseEntriesWith(predicate.PurchaseEntry(match(purchaseentry.FieldOrderNumber, token))),
 		)
 		tokenPreds = append(tokenPreds, entity.Or(fieldPreds...))
 	}

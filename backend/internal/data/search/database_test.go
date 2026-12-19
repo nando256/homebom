@@ -200,9 +200,11 @@ func TestDatabaseEngine_MultiTokenStructure(t *testing.T) {
 	query, args := renderPredicate(t, dialect.SQLite, pred)
 
 	// one AND-ed group per token, each ORing all searched surfaces,
-	// including tag names and custom field values
+	// including tag names, custom field values, and purchase order numbers
 	assert.Contains(t, args, "%red%")
 	assert.Contains(t, args, "%box%")
 	assert.Contains(t, query, "`tags`")
 	assert.Contains(t, query, "`entity_fields`")
+	assert.Contains(t, query, "`purchase_entries`")
+	assert.Contains(t, query, "`order_number`")
 }

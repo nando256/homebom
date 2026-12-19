@@ -48,7 +48,7 @@ func startEntityCtrlSpan(ctx context.Context, name string, attrs ...attribute.Ke
 //	@Summary	Query All Entities
 //	@Tags		Entities
 //	@Produce	json
-//	@Param		q				query		string		false	"search string; matches names, descriptions, serial/model numbers, manufacturers, notes, purchase sources, tag names, and custom field values. Use #<assetId> to look up by asset ID and double quotes for exact phrases"
+//	@Param		q				query		string		false	"search string; matches names, descriptions, serial/model numbers, manufacturers, notes, purchase sources, order numbers, tag names, and custom field values. Use #<assetId> to look up by asset ID and double quotes for exact phrases"
 //	@Param		page			query		int			false	"page number"
 //	@Param		pageSize		query		int			false	"items per page"
 //	@Param		tags			query		[]string	false	"tags Ids"	collectionFormat(multi)

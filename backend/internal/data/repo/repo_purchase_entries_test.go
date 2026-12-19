@@ -291,4 +291,23 @@ func TestEntityRepository_OrderByPurchaseDateAndOrderNumber(t *testing.T) {
 	assert.Equal(t, "Item-Old", resOrderDesc.Items[0].Name)
 	assert.Equal(t, "Item-New", resOrderDesc.Items[1].Name)
 	assert.Equal(t, "Item-NoMeta", resOrderDesc.Items[2].Name)
+
+	// Search by orderNumber (case-insensitive substring)
+	resSearchExact, err := tRepos.Entities.QueryByGroup(ctx, grp.ID, EntityQuery{
+		Search:   "ORD-200",
+		Page:     1,
+		PageSize: 10,
+	})
+	require.NoError(t, err)
+	require.Len(t, resSearchExact.Items, 1)
+	assert.Equal(t, "Item-Old", resSearchExact.Items[0].Name)
+
+	resSearchLower, err := tRepos.Entities.QueryByGroup(ctx, grp.ID, EntityQuery{
+		Search:   "ord-100",
+		Page:     1,
+		PageSize: 10,
+	})
+	require.NoError(t, err)
+	require.Len(t, resSearchLower.Items, 1)
+	assert.Equal(t, "Item-New", resSearchLower.Items[0].Name)
 }
