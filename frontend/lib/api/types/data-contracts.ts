@@ -937,6 +937,9 @@ export interface EntityListResult {
   pageSize: number;
   total: number;
   totalPrice: number;
+  totalSpent: number;
+  stockValue: number;
+  builtValue: number;
 }
 
 export interface EntityOut {

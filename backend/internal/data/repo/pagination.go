@@ -14,6 +14,9 @@ type PaginationResult[T any] struct {
 type EntityListResult struct {
 	PaginationResult[EntitySummary]
 	TotalPrice float64 `json:"totalPrice"`
+	TotalSpent float64 `json:"totalSpent"`
+	StockValue float64 `json:"stockValue"`
+	BuiltValue float64 `json:"builtValue"`
 }
 
 func calculateOffset(page, pageSize int) int {

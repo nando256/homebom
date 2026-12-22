@@ -8,6 +8,7 @@
   import MdiLoading from "~icons/mdi/loading";
   import MdiMagnify from "~icons/mdi/magnify";
   import MdiDelete from "~icons/mdi/delete";
+  import MdiCalendarRange from "~icons/mdi/calendar-range";
   import { Button } from "@/components/ui/button";
   import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
   import { Label } from "@/components/ui/label";
@@ -17,6 +18,8 @@
   import BaseContainer from "@/components/Base/Container.vue";
   import SearchFilter from "~/components/Search/Filter.vue";
   import ItemViewSelectable from "~/components/Item/View/Selectable.vue";
+  import Currency from "~/components/global/Currency.vue";
+  import FormDatePicker from "~/components/Form/DatePicker.vue";
   import type { LocationQueryRaw } from "vue-router";
 
   const { t } = useI18n();
@@ -37,6 +40,11 @@
   const loading = useMinLoader(500);
   const items = ref<EntitySummary[]>([]);
   const total = ref(0);
+  const summaryTotals = ref({
+    totalSpent: 0,
+    stockValue: 0,
+    builtValue: 0,
+  });
 
   // Using useRouteQuery directly has two downsides
   // 1. It persists the default value in the query string
@@ -90,6 +98,8 @@
   const onlyWithPhoto = useOptionalRouteQuery("onlyWithPhoto", false);
   const useOldestPurchase = useOptionalRouteQuery("oldestPurchase", false);
   const splitByPurchase = useOptionalRouteQuery("splitByPurchase", false);
+  const purchaseDateFrom = useOptionalRouteQuery("purchaseDateFrom", "");
+  const purchaseDateTo = useOptionalRouteQuery("purchaseDateTo", "");
   const orderBy = useOptionalRouteQuery("orderBy", "name");
   const orderDirection = useOptionalRouteQuery("orderDirection", "asc");
   const qLoc = useOptionalRouteQuery("loc", []);
@@ -268,6 +278,127 @@
     }
   });
 
+  function formatDateInput(d: Date): string {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  type PurchasePreset =
+    | "today"
+    | "1w"
+    | "1m"
+    | "3m"
+    | "6m"
+    | "1y"
+    | "this_month"
+    | "last_month"
+    | "this_year"
+    | "last_year";
+
+  const purchasePresets: { key: PurchasePreset; labelKey: string }[] = [
+    { key: "today", labelKey: "items.preset_today" },
+    { key: "1w", labelKey: "items.preset_1w" },
+    { key: "1m", labelKey: "items.preset_1m" },
+    { key: "3m", labelKey: "items.preset_3m" },
+    { key: "6m", labelKey: "items.preset_6m" },
+    { key: "1y", labelKey: "items.preset_1y" },
+    { key: "this_month", labelKey: "items.preset_this_month" },
+    { key: "last_month", labelKey: "items.preset_last_month" },
+    { key: "this_year", labelKey: "items.preset_this_year" },
+    { key: "last_year", labelKey: "items.preset_last_year" },
+  ];
+
+  function getPurchasePresetRange(preset: PurchasePreset): { from: string; to: string } {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = now.getMonth();
+    switch (preset) {
+      case "today": {
+        const d = formatDateInput(now);
+        return { from: d, to: d };
+      }
+      case "1w": {
+        const start = new Date(now);
+        start.setDate(now.getDate() - 7);
+        return { from: formatDateInput(start), to: formatDateInput(now) };
+      }
+      case "1m": {
+        const start = new Date(now);
+        start.setMonth(m - 1);
+        return { from: formatDateInput(start), to: formatDateInput(now) };
+      }
+      case "3m": {
+        const start = new Date(now);
+        start.setMonth(m - 3);
+        return { from: formatDateInput(start), to: formatDateInput(now) };
+      }
+      case "6m": {
+        const start = new Date(now);
+        start.setMonth(m - 6);
+        return { from: formatDateInput(start), to: formatDateInput(now) };
+      }
+      case "1y": {
+        const start = new Date(now);
+        start.setFullYear(y - 1);
+        return { from: formatDateInput(start), to: formatDateInput(now) };
+      }
+      case "this_month":
+        return {
+          from: formatDateInput(new Date(y, m, 1)),
+          to: formatDateInput(new Date(y, m + 1, 0)),
+        };
+      case "last_month":
+        return {
+          from: formatDateInput(new Date(y, m - 1, 1)),
+          to: formatDateInput(new Date(y, m, 0)),
+        };
+      case "this_year":
+        return {
+          from: formatDateInput(new Date(y, 0, 1)),
+          to: formatDateInput(new Date(y, 11, 31)),
+        };
+      case "last_year":
+        return {
+          from: formatDateInput(new Date(y - 1, 0, 1)),
+          to: formatDateInput(new Date(y - 1, 11, 31)),
+        };
+    }
+  }
+
+  function applyPurchasePreset(preset: PurchasePreset) {
+    const range = getPurchasePresetRange(preset);
+    purchaseDateFrom.value = range.from;
+    purchaseDateTo.value = range.to;
+  }
+
+  function isPurchasePresetActive(preset: PurchasePreset): boolean {
+    if (!purchaseDateFrom.value || !purchaseDateTo.value) return false;
+    const range = getPurchasePresetRange(preset);
+    return purchaseDateFrom.value === range.from && purchaseDateTo.value === range.to;
+  }
+
+  function clearPurchasePeriod() {
+    purchaseDateFrom.value = "";
+    purchaseDateTo.value = "";
+  }
+
+  const hasPurchasePeriod = computed(() => Boolean(purchaseDateFrom.value || purchaseDateTo.value));
+
+  const purchasePeriodLabel = computed(() => {
+    if (!hasPurchasePeriod.value) {
+      return t("items.purchase_period");
+    }
+    const matched = purchasePresets.find(p => isPurchasePresetActive(p.key));
+    if (matched) {
+      return `${t("items.purchase_period")}: ${t(matched.labelKey)} (${purchaseDateFrom.value} ~ ${purchaseDateTo.value})`;
+    }
+    const from = purchaseDateFrom.value || "...";
+    const to = purchaseDateTo.value || "...";
+    return `${t("items.purchase_period")}: ${from} ~ ${to}`;
+  });
+
   watch(orderBy, (newV, oldV) => {
     if (newV !== oldV) {
       search();
@@ -329,6 +460,8 @@
       onlyWithPhoto: onlyWithPhoto.value,
       oldestPurchase: useOldestPurchase.value,
       splitByPurchase: splitByPurchase.value,
+      purchaseDateFrom: purchaseDateFrom.value,
+      purchaseDateTo: purchaseDateTo.value,
       orderBy: orderBy.value,
       orderDirection: orderDirection.value,
       page: page.value,
@@ -377,6 +510,8 @@
       orderDirection: orderDirection.value,
       purchaseDateMode: useOldestPurchase.value ? "oldest" : "latest",
       splitByPurchase: splitByPurchase.value,
+      purchaseDateFrom: purchaseDateFrom.value || undefined,
+      purchaseDateTo: purchaseDateTo.value || undefined,
       fields,
     });
 
@@ -385,6 +520,7 @@
       loading.value = false;
       total.value = 0;
       items.value = [];
+      summaryTotals.value = { totalSpent: 0, stockValue: 0, builtValue: 0 };
     }
 
     if (error) {
@@ -400,6 +536,11 @@
 
     total.value = data.total;
     items.value = data.items;
+    summaryTotals.value = {
+      totalSpent: data.totalSpent ?? 0,
+      stockValue: data.stockValue ?? 0,
+      builtValue: data.builtValue ?? 0,
+    };
 
     loading.value = false;
     initialSearch.value = false;
@@ -409,6 +550,15 @@
     debounce: 250,
     maxWait: 1000,
   });
+
+  watchDebounced(
+    [purchaseDateFrom, purchaseDateTo],
+    () => {
+      page.value = 1;
+      search();
+    },
+    { debounce: 250, maxWait: 1000 }
+  );
 
   async function submit() {
     // Set URL Params
@@ -507,6 +657,46 @@
         <SearchFilter v-model="selectedLocations" :label="$t('global.locations')" :options="locationFlatTree" />
         <SearchFilter v-model="selectedTags" :label="$t('global.tags')" :options="tags" />
         <SearchFilter v-model="selectedEntityTypes" :label="$t('global.entity_types')" :options="entityTypes" />
+        <Popover>
+          <PopoverTrigger as-child>
+            <Button size="sm" :variant="hasPurchasePeriod ? 'default' : 'outline'" class="gap-1.5">
+              <MdiCalendarRange class="size-4" />
+              {{ purchasePeriodLabel }}
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent class="z-40 w-[340px] sm:w-[480px]" align="start">
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div class="flex flex-col gap-3">
+                <p class="text-xs font-semibold text-muted-foreground">
+                  {{ $t("items.purchase_period_custom") }}
+                </p>
+                <FormDatePicker v-model="purchaseDateFrom" :label="$t('items.purchase_period_from')" />
+                <FormDatePicker v-model="purchaseDateTo" :label="$t('items.purchase_period_to')" />
+                <Button v-if="hasPurchasePeriod" size="sm" variant="ghost" type="button" @click="clearPurchasePeriod">
+                  {{ $t("items.clear_period") }}
+                </Button>
+              </div>
+              <div class="flex flex-col gap-2 sm:border-l sm:pl-4">
+                <p class="text-xs font-semibold text-muted-foreground">
+                  {{ $t("items.purchase_period_presets") }}
+                </p>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <Button
+                    v-for="preset in purchasePresets"
+                    :key="preset.key"
+                    size="sm"
+                    :variant="isPurchasePresetActive(preset.key) ? 'default' : 'outline'"
+                    type="button"
+                    class="justify-start text-xs"
+                    @click="applyPurchasePreset(preset.key)"
+                  >
+                    {{ $t(preset.labelKey) }}
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </PopoverContent>
+        </Popover>
         <Popover>
           <PopoverTrigger as-child>
             <Button size="sm" variant="outline"> {{ $t("items.options") }}</Button>
@@ -693,6 +883,26 @@
     </div>
 
     <section>
+      <div class="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div class="rounded-lg border bg-card p-3 text-card-foreground shadow-sm">
+          <p class="text-xs font-medium text-muted-foreground">{{ $t("items.summary_purchased") }}</p>
+          <p class="mt-1 text-lg font-semibold">
+            <Currency :amount="summaryTotals.totalSpent" />
+          </p>
+        </div>
+        <div class="rounded-lg border bg-card p-3 text-card-foreground shadow-sm">
+          <p class="text-xs font-medium text-muted-foreground">{{ $t("items.summary_stock_value") }}</p>
+          <p class="mt-1 text-lg font-semibold">
+            <Currency :amount="summaryTotals.stockValue" />
+          </p>
+        </div>
+        <div class="rounded-lg border bg-card p-3 text-card-foreground shadow-sm">
+          <p class="text-xs font-medium text-muted-foreground">{{ $t("items.summary_built_value") }}</p>
+          <p class="mt-1 text-lg font-semibold">
+            <Currency :amount="summaryTotals.builtValue" />
+          </p>
+        </div>
+      </div>
       <ItemViewSelectable
         :title="$t('global.results')"
         :items="items"

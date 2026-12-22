@@ -81,6 +81,14 @@ type (
 		FilterChildren   bool    `json:"filterChildren"` // when true, only return root entities (no parent)
 		PurchaseDateMode string  `json:"purchaseDateMode"`
 		SplitByPurchase  bool    `json:"splitByPurchase"`
+		PurchaseDateFrom string  `json:"purchaseDateFrom"`
+		PurchaseDateTo   string  `json:"purchaseDateTo"`
+	}
+
+	EntityQuerySummary struct {
+		TotalSpent float64 `json:"totalSpent"`
+		StockValue float64 `json:"stockValue"`
+		BuiltValue float64 `json:"builtValue"`
 	}
 
 	DuplicateOptions struct {
@@ -987,12 +995,8 @@ func applyEntityOrder(qb *ent.EntityQuery, gid uuid.UUID, q EntityQuery) (*ent.E
 	return qb.Order(ent.Asc(orderBy)), orderBy
 }
 
-// QueryByGroup returns a list of entities that belong to a specific group based on the provided query.
-func (r *EntityRepository) QueryByGroup(ctx context.Context, gid uuid.UUID, q EntityQuery) (PaginationResult[EntitySummary], error) {
-	ctx, span := entityTracer().Start(ctx, "repo.EntityRepository.QueryByGroup",
-		trace.WithAttributes(entityQuerySpanAttrs(gid, q)...))
-	defer span.End()
-
+// buildGroupQuery constructs the filtered ent.EntityQuery for QueryByGroup and SummarizeQueryByGroup.
+func (r *EntityRepository) buildGroupQuery(ctx context.Context, gid uuid.UUID, q EntityQuery) (*ent.EntityQuery, error) {
 	qb := r.db.Entity.Query().Where(
 		entity.HasGroupWith(group.ID(gid)),
 	)
@@ -1034,8 +1038,7 @@ func (r *EntityRepository) QueryByGroup(ctx context.Context, gid uuid.UUID, q En
 	if q.Search != "" {
 		searchPred, err := r.search.Predicate(ctx, gid, q.Search)
 		if err != nil {
-			recordSpanError(span, err)
-			return PaginationResult[EntitySummary]{}, err
+			return nil, err
 		}
 		if searchPred != nil {
 			qb = qb.Where(searchPred)
@@ -1095,13 +1098,47 @@ func (r *EntityRepository) QueryByGroup(ctx context.Context, gid uuid.UUID, q En
 		if len(q.ParentItemIDs) > 0 {
 			andPredicates = append(andPredicates, entity.HasParentWith(entity.IDIn(q.ParentItemIDs...)))
 		}
+
+		fromTime, toTime := parsePurchaseDateRange(q.PurchaseDateFrom, q.PurchaseDateTo)
+		if fromTime != nil || toTime != nil {
+			pePreds := []predicate.PurchaseEntry{purchaseentry.PurchaseDateNotNil()}
+			entPreds := []predicate.Entity{
+				entity.Not(entity.HasPurchaseEntries()),
+				entity.PurchaseDateNotNil(),
+			}
+			if fromTime != nil {
+				pePreds = append(pePreds, purchaseentry.PurchaseDateGTE(*fromTime))
+				entPreds = append(entPreds, entity.PurchaseDateGTE(*fromTime))
+			}
+			if toTime != nil {
+				pePreds = append(pePreds, purchaseentry.PurchaseDateLTE(*toTime))
+				entPreds = append(entPreds, entity.PurchaseDateLTE(*toTime))
+			}
+			andPredicates = append(andPredicates, entity.Or(
+				entity.HasPurchaseEntriesWith(pePreds...),
+				entity.And(entPreds...),
+			))
+		}
 	}
 
 	if len(andPredicates) > 0 {
 		qb = qb.Where(entity.And(andPredicates...))
 	}
 
-	span.SetAttributes(attribute.Int("query.predicates.and.count", len(andPredicates)))
+	return qb, nil
+}
+
+// QueryByGroup returns a list of entities that belong to a specific group based on the provided query.
+func (r *EntityRepository) QueryByGroup(ctx context.Context, gid uuid.UUID, q EntityQuery) (PaginationResult[EntitySummary], error) {
+	ctx, span := entityTracer().Start(ctx, "repo.EntityRepository.QueryByGroup",
+		trace.WithAttributes(entityQuerySpanAttrs(gid, q)...))
+	defer span.End()
+
+	qb, err := r.buildGroupQuery(ctx, gid, q)
+	if err != nil {
+		recordSpanError(span, err)
+		return PaginationResult[EntitySummary]{}, err
+	}
 
 	countCtx, countSpan := entityTracer().Start(ctx, "repo.EntityRepository.QueryByGroup.count")
 	count, err := qb.Count(countCtx)
@@ -1173,8 +1210,9 @@ func (r *EntityRepository) QueryByGroup(ctx context.Context, gid uuid.UUID, q En
 		}
 		childSpan.End()
 	} else if len(entities) > 0 {
+		fromTime, toTime := parsePurchaseDateRange(q.PurchaseDateFrom, q.PurchaseDateTo)
 		if q.SplitByPurchase {
-			expanded, expErr := r.expandEntitiesByPurchase(ctx, entities, q.OrderBy, q.OrderDirection)
+			expanded, expErr := r.expandEntitiesByPurchase(ctx, entities, q.OrderBy, q.OrderDirection, fromTime, toTime)
 			if expErr != nil {
 				recordSpanError(span, expErr)
 				return PaginationResult[EntitySummary]{}, expErr
@@ -1195,7 +1233,7 @@ func (r *EntityRepository) QueryByGroup(ctx context.Context, gid uuid.UUID, q En
 				entities = expanded
 			}
 		} else {
-			if err := r.enrichEntitiesPurchaseSummary(ctx, entities, q.PurchaseDateMode); err != nil {
+			if err := r.enrichEntitiesPurchaseSummary(ctx, entities, q.PurchaseDateMode, fromTime, toTime); err != nil {
 				recordSpanError(span, err)
 				return PaginationResult[EntitySummary]{}, err
 			}
@@ -1221,6 +1259,142 @@ func (r *EntityRepository) QueryByGroup(ctx context.Context, gid uuid.UUID, q En
 	}, nil
 }
 
+func parsePurchaseDateBound(raw string, endOfDay bool) *time.Time {
+	s := strings.TrimSpace(raw)
+	if s == "" {
+		return nil
+	}
+	t, err := time.Parse("2006-01-02", s)
+	if err != nil {
+		t, err = time.Parse(time.RFC3339, s)
+		if err != nil {
+			return nil
+		}
+	}
+	if endOfDay {
+		res := time.Date(t.Year(), t.Month(), t.Day(), 23, 59, 59, 999999999, time.UTC)
+		return &res
+	}
+	res := time.Date(t.Year(), t.Month(), t.Day(), 0, 0, 0, 0, time.UTC)
+	return &res
+}
+
+func parsePurchaseDateRange(fromStr, toStr string) (*time.Time, *time.Time) {
+	return parsePurchaseDateBound(fromStr, false), parsePurchaseDateBound(toStr, true)
+}
+
+func purchaseDateInRange(t *time.Time, from, to *time.Time) bool {
+	if from == nil && to == nil {
+		return true
+	}
+	if t == nil || t.IsZero() {
+		return false
+	}
+	utc := t.UTC()
+	if from != nil && utc.Before(*from) {
+		return false
+	}
+	if to != nil && utc.After(*to) {
+		return false
+	}
+	return true
+}
+
+func filterPurchaseEntriesByDate(entries []*ent.PurchaseEntry, from, to *time.Time) []*ent.PurchaseEntry {
+	if from == nil && to == nil {
+		return entries
+	}
+	filtered := make([]*ent.PurchaseEntry, 0, len(entries))
+	for _, pe := range entries {
+		if purchaseDateInRange(pe.PurchaseDate, from, to) {
+			filtered = append(filtered, pe)
+		}
+	}
+	return filtered
+}
+
+// SummarizeQueryByGroup computes total spent (within the optional purchase date range),
+// current stock value, and consumed build value across all entities matching q.
+func (r *EntityRepository) SummarizeQueryByGroup(ctx context.Context, gid uuid.UUID, q EntityQuery) (EntityQuerySummary, error) {
+	qb, err := r.buildGroupQuery(ctx, gid, q)
+	if err != nil {
+		return EntityQuerySummary{}, err
+	}
+
+	var rows []struct {
+		ID            uuid.UUID `json:"id"`
+		Quantity      float64   `json:"quantity"`
+		PurchasePrice float64   `json:"purchase_price"`
+	}
+	if err := qb.Select(entity.FieldID, entity.FieldQuantity, entity.FieldPurchasePrice).Scan(ctx, &rows); err != nil {
+		return EntityQuerySummary{}, err
+	}
+	if len(rows) == 0 {
+		return EntityQuerySummary{}, nil
+	}
+
+	ids := make([]uuid.UUID, len(rows))
+	for i, row := range rows {
+		ids[i] = row.ID
+	}
+
+	consumedItems, err := r.db.BuildItem.Query().
+		Where(
+			builditem.EntityIDIn(ids...),
+			builditem.HasBuildWith(
+				build.GroupID(gid),
+				build.StockConsumed(true),
+			),
+		).
+		All(ctx)
+	if err != nil {
+		return EntityQuerySummary{}, err
+	}
+	usedByEntity := make(map[uuid.UUID]int)
+	for _, bi := range consumedItems {
+		usedByEntity[bi.EntityID] += bi.Quantity
+	}
+
+	entries, err := r.db.PurchaseEntry.Query().
+		Where(purchaseentry.EntityIDIn(ids...)).
+		All(ctx)
+	if err != nil {
+		return EntityQuerySummary{}, err
+	}
+
+	fromTime, toTime := parsePurchaseDateRange(q.PurchaseDateFrom, q.PurchaseDateTo)
+	hasPurchaseEntries := make(map[uuid.UUID]bool)
+	spentByEntity := make(map[uuid.UUID]float64)
+	for _, pe := range entries {
+		hasPurchaseEntries[pe.EntityID] = true
+		if purchaseDateInRange(pe.PurchaseDate, fromTime, toTime) {
+			spentByEntity[pe.EntityID] += mapPurchaseEntryOut(pe).TotalPrice
+		}
+	}
+
+	var summary EntityQuerySummary
+	for _, row := range rows {
+		if row.Quantity > 0 {
+			summary.StockValue += row.Quantity * row.PurchasePrice
+		}
+		used := usedByEntity[row.ID]
+		if used > 0 {
+			summary.BuiltValue += float64(used) * row.PurchasePrice
+		}
+		if hasPurchaseEntries[row.ID] {
+			summary.TotalSpent += spentByEntity[row.ID]
+		} else {
+			qty := math.Max(0, row.Quantity) + float64(used)
+			summary.TotalSpent += qty * row.PurchasePrice
+		}
+	}
+
+	summary.TotalSpent = math.Round(summary.TotalSpent*100) / 100
+	summary.StockValue = math.Round(summary.StockValue*100) / 100
+	summary.BuiltValue = math.Round(summary.BuiltValue*100) / 100
+	return summary, nil
+}
+
 func collectOtherPurchaseDates(entries []PurchaseEntryOut, excludeDate string) []string {
 	seen := make(map[string]struct{})
 	var others []string
@@ -1241,7 +1415,7 @@ func collectOtherPurchaseDates(entries []PurchaseEntryOut, excludeDate string) [
 	return others
 }
 
-func (r *EntityRepository) enrichEntitiesPurchaseSummary(ctx context.Context, entities []EntitySummary, purchaseDateMode string) error {
+func (r *EntityRepository) enrichEntitiesPurchaseSummary(ctx context.Context, entities []EntitySummary, purchaseDateMode string, fromTime, toTime *time.Time) error {
 	ids := lo.Map(entities, func(e EntitySummary, _ int) uuid.UUID { return e.ID })
 	entries, err := r.db.PurchaseEntry.Query().
 		Where(purchaseentry.EntityIDIn(ids...)).
@@ -1267,7 +1441,12 @@ func (r *EntityRepository) enrichEntitiesPurchaseSummary(ctx context.Context, en
 			continue
 		}
 
-		resp := buildPurchaseEntriesResponse(entities[i].ID, entEntries)
+		allResp := buildPurchaseEntriesResponse(entities[i].ID, entEntries)
+		filteredEntries := filterPurchaseEntriesByDate(entEntries, fromTime, toTime)
+		resp := allResp
+		if len(filteredEntries) > 0 {
+			resp = buildPurchaseEntriesResponse(entities[i].ID, filteredEntries)
+		}
 		entities[i].TotalSpent = resp.TotalSpent
 		if len(resp.Entries) == 0 {
 			entities[i].UnitPrice = entities[i].PurchasePrice
@@ -1328,13 +1507,13 @@ func (r *EntityRepository) enrichEntitiesPurchaseSummary(ctx context.Context, en
 		if !entities[i].PurchaseDate.Time().IsZero() {
 			selectedDate = entities[i].PurchaseDate.Time().UTC().Format("2006-01-02")
 		}
-		entities[i].OtherPurchaseDates = collectOtherPurchaseDates(resp.Entries, selectedDate)
+		entities[i].OtherPurchaseDates = collectOtherPurchaseDates(allResp.Entries, selectedDate)
 	}
 
 	return nil
 }
 
-func (r *EntityRepository) expandEntitiesByPurchase(ctx context.Context, entities []EntitySummary, orderBy, orderDirection string) ([]EntitySummary, error) {
+func (r *EntityRepository) expandEntitiesByPurchase(ctx context.Context, entities []EntitySummary, orderBy, orderDirection string, fromTime, toTime *time.Time) ([]EntitySummary, error) {
 	ids := lo.Map(entities, func(e EntitySummary, _ int) uuid.UUID { return e.ID })
 	entries, err := r.db.PurchaseEntry.Query().
 		Where(purchaseentry.EntityIDIn(ids...)).
@@ -1361,7 +1540,9 @@ func (r *EntityRepository) expandEntitiesByPurchase(ctx context.Context, entitie
 			continue
 		}
 
-		resp := buildPurchaseEntriesResponse(base.ID, entEntries)
+		allResp := buildPurchaseEntriesResponse(base.ID, entEntries)
+		filteredEntries := filterPurchaseEntriesByDate(entEntries, fromTime, toTime)
+		resp := buildPurchaseEntriesResponse(base.ID, filteredEntries)
 		for _, pe := range resp.Entries {
 			row := base
 			peID := pe.ID
@@ -1378,7 +1559,7 @@ func (r *EntityRepository) expandEntitiesByPurchase(ctx context.Context, entitie
 			} else {
 				row.PurchaseDate = types.Date{}
 			}
-			row.OtherPurchaseDates = collectOtherPurchaseDates(resp.Entries, rowDate)
+			row.OtherPurchaseDates = collectOtherPurchaseDates(allResp.Entries, rowDate)
 			out = append(out, row)
 		}
 	}

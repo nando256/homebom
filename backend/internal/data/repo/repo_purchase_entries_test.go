@@ -311,3 +311,89 @@ func TestEntityRepository_OrderByPurchaseDateAndOrderNumber(t *testing.T) {
 	require.Len(t, resSearchLower.Items, 1)
 	assert.Equal(t, "Item-New", resSearchLower.Items[0].Name)
 }
+
+func TestEntityRepository_PurchaseDateRangeAndSummary(t *testing.T) {
+	ctx := context.Background()
+
+	grp, err := tRepos.Groups.GroupCreate(ctx, "date-range-test-group", uuid.Nil)
+	require.NoError(t, err)
+
+	et, err := tRepos.EntityTypes.GetDefault(ctx, grp.ID, false)
+	require.NoError(t, err)
+
+	// Item A: bought 2 units @ 100 on 2025-11-15, and 3 units @ 200 on 2026-06-10
+	// Weighted avg unit price = (200 + 600) / 5 = 160
+	itemA, err := tRepos.Entities.Create(ctx, grp.ID, EntityCreate{
+		Name:         "Part-A",
+		Quantity:     0,
+		EntityTypeID: et.ID,
+	})
+	require.NoError(t, err)
+
+	d2025 := time.Date(2025, 11, 15, 0, 0, 0, 0, time.UTC)
+	d2026 := time.Date(2026, 6, 10, 0, 0, 0, 0, time.UTC)
+	_, err = tRepos.PurchaseEntries.Create(ctx, grp.ID, itemA.ID, PurchaseEntryCreate{
+		Quantity:     2,
+		UnitPrice:    100,
+		PurchaseDate: types.DateFromTime(d2025),
+	})
+	require.NoError(t, err)
+	_, err = tRepos.PurchaseEntries.Create(ctx, grp.ID, itemA.ID, PurchaseEntryCreate{
+		Quantity:     3,
+		UnitPrice:    200,
+		PurchaseDate: types.DateFromTime(d2026),
+	})
+	require.NoError(t, err)
+
+	// Item B: bought 1 unit @ 50 on 2025-05-01 (outside 2026 range)
+	itemB, err := tRepos.Entities.Create(ctx, grp.ID, EntityCreate{
+		Name:         "Part-B",
+		Quantity:     0,
+		EntityTypeID: et.ID,
+	})
+	require.NoError(t, err)
+	d2025May := time.Date(2025, 5, 1, 0, 0, 0, 0, time.UTC)
+	_, err = tRepos.PurchaseEntries.Create(ctx, grp.ID, itemB.ID, PurchaseEntryCreate{
+		Quantity:     1,
+		UnitPrice:    50,
+		PurchaseDate: types.DateFromTime(d2025May),
+	})
+	require.NoError(t, err)
+
+	// Consume 1 unit of Part-A in a build -> stock=4 (value 4*160=640), built=1 (value 1*160=160)
+	b, err := tRepos.Builds.Create(ctx, grp.ID, BuildCreate{
+		Name:   "Build-Range-Test",
+		Status: "draft",
+		Items:  []BuildItemInput{{ItemID: itemA.ID, Quantity: 1}},
+	})
+	require.NoError(t, err)
+	_, err = tRepos.Builds.Consume(ctx, grp.ID, b.ID, false)
+	require.NoError(t, err)
+
+	q2026 := EntityQuery{
+		PurchaseDateFrom: "2026-01-01",
+		PurchaseDateTo:   "2026-12-31",
+		Page:             1,
+		PageSize:         10,
+	}
+
+	res, err := tRepos.Entities.QueryByGroup(ctx, grp.ID, q2026)
+	require.NoError(t, err)
+	require.Len(t, res.Items, 1)
+	assert.Equal(t, "Part-A", res.Items[0].Name)
+	assert.InDelta(t, 600.0, res.Items[0].TotalSpent, 0.01)
+
+	summary, err := tRepos.Entities.SummarizeQueryByGroup(ctx, grp.ID, q2026)
+	require.NoError(t, err)
+	assert.InDelta(t, 600.0, summary.TotalSpent, 0.01)
+	assert.InDelta(t, 640.0, summary.StockValue, 0.01)
+	assert.InDelta(t, 160.0, summary.BuiltValue, 0.01)
+
+	// SplitByPurchase in 2026 should only return the 2026 entry
+	q2026Split := q2026
+	q2026Split.SplitByPurchase = true
+	resSplit, err := tRepos.Entities.QueryByGroup(ctx, grp.ID, q2026Split)
+	require.NoError(t, err)
+	require.Len(t, resSplit.Items, 1)
+	assert.Equal(t, "2026-06-10", resSplit.Items[0].PurchaseDate.Time().UTC().Format("2006-01-02"))
+}

@@ -96,6 +96,8 @@ func (ctrl *V1Controller) HandleEntitiesGetAll() errchain.HandlerFunc {
 			OrderDirection:   params.Get("orderDirection"),
 			PurchaseDateMode: params.Get("purchaseDateMode"),
 			SplitByPurchase:  queryBool(params.Get("splitByPurchase")),
+			PurchaseDateFrom: params.Get("purchaseDateFrom"),
+			PurchaseDateTo:   params.Get("purchaseDateTo"),
 		}
 
 		// Parse isLocation filter: "true" = locations only, "false" = items only, absent = default (items only)
@@ -177,9 +179,22 @@ func (ctrl *V1Controller) HandleEntitiesGetAll() errchain.HandlerFunc {
 			attribute.Float64("response.total_price", totalPriceFloat),
 		)
 
+		var summary repo.EntityQuerySummary
+		if items.Total > 0 {
+			summary, err = ctrl.repo.Entities.SummarizeQueryByGroup(ctx, ctx.GID, query)
+			if err != nil {
+				recordCtrlSpanError(span, err)
+				log.Err(err).Msg("failed to summarize entities")
+				return validate.NewRequestError(err, http.StatusInternalServerError)
+			}
+		}
+
 		return server.JSON(w, http.StatusOK, repo.EntityListResult{
 			PaginationResult: items,
 			TotalPrice:       totalPriceFloat,
+			TotalSpent:       summary.TotalSpent,
+			StockValue:       summary.StockValue,
+			BuiltValue:       summary.BuiltValue,
 		})
 	}
 }

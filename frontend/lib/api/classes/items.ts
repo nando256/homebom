@@ -39,6 +39,8 @@ export type ItemsQuery = {
   fields?: string[];
   purchaseDateMode?: "latest" | "oldest";
   splitByPurchase?: boolean;
+  purchaseDateFrom?: string;
+  purchaseDateTo?: string;
 };
 
 export type LocationsQuery = {
